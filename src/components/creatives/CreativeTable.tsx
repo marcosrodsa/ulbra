@@ -168,35 +168,35 @@ export function CreativeTable({
                     <Table>
                         <TableHeader>
                             <TableRow className="hover:bg-transparent text-[13px]">
-                                <TableHead className="w-[280px] cursor-pointer p-2" onClick={() => onSort("campaign_name")}>
+                                <TableHead className="w-[280px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("campaign_name")}>
                                     <span className="flex items-center text-[13px]">Campanha {getSortIcon("campaign_name")}</span>
                                 </TableHead>
 
-                                <TableHead className="w-[240px] cursor-pointer p-2" onClick={() => onSort("ad_name")}>
+                                <TableHead className="w-[240px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("ad_name")}>
                                     <span className="flex items-center text-[13px]">Criativo {getSortIcon("ad_name")}</span>
                                 </TableHead>
 
-                                <TableHead className="w-[120px] cursor-pointer p-2" onClick={() => onSort("unidade")}>
+                                <TableHead className="w-[120px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("unidade")}>
                                     <span className="flex items-center text-[13px]">Unidade {getSortIcon("unidade")}</span>
                                 </TableHead>
 
-                                <TableHead className="text-right w-[70px] cursor-pointer p-2" onClick={() => onSort("ctr")}>
+                                <TableHead className="text-right w-[70px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("ctr")}>
                                     <span className="flex items-center justify-end text-[13px]">CTR {getSortIcon("ctr")}</span>
                                 </TableHead>
 
-                                <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => onSort("cpm")}>
+                                <TableHead className="text-right w-[80px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("cpm")}>
                                     <span className="flex items-center justify-end text-[13px]">CPM {getSortIcon("cpm")}</span>
                                 </TableHead>
 
-                                <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => onSort("cpl")}>
+                                <TableHead className="text-right w-[80px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("cpl")}>
                                     <span className="flex items-center justify-end text-[13px]">CPL {getSortIcon("cpl")}</span>
                                 </TableHead>
 
-                                <TableHead className="text-right w-[70px] cursor-pointer p-2" onClick={() => onSort("conversoes")}>
+                                <TableHead className="text-right w-[70px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("conversoes")}>
                                     <span className="flex items-center justify-end text-[13px]">Conv. {getSortIcon("conversoes")}</span>
                                 </TableHead>
 
-                                <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => onSort("reach")}>
+                                <TableHead className="text-right w-[80px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("reach")}>
                                     <div className="flex flex-col items-end group">
                                         <span className="flex items-center text-[12px]">Reach/Freq {getSortIcon("reach")}</span>
                                         <Tooltip>
@@ -211,7 +211,7 @@ export function CreativeTable({
                                     </div>
                                 </TableHead>
 
-                                <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => onSort("hook_rate")}>
+                                <TableHead className="text-right w-[80px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("hook_rate")}>
                                     <div className="flex flex-col items-end group">
                                         <span className="flex items-center text-[12px]">Hook % {getSortIcon("hook_rate")}</span>
                                         <Tooltip>
@@ -226,7 +226,7 @@ export function CreativeTable({
                                     </div>
                                 </TableHead>
 
-                                <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => onSort("hold_rate")}>
+                                <TableHead className="text-right w-[80px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("hold_rate")}>
                                     <div className="flex flex-col items-end group">
                                         <span className="flex items-center text-[12px]">Hold % {getSortIcon("hold_rate")}</span>
                                         <Tooltip>
@@ -242,13 +242,13 @@ export function CreativeTable({
                                     </div>
                                 </TableHead>
 
-                                <TableHead className="text-right w-[90px] cursor-pointer p-2" onClick={() => onSort("investimento")}>
+                                <TableHead className="text-right w-[90px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("investimento")}>
                                     <span className="flex items-center justify-end text-[13px]">Invest. {getSortIcon("investimento")}</span>
                                 </TableHead>
 
                                 <TableHead className="w-[120px] p-2 text-center text-[13px]">Histórico CPL</TableHead>
 
-                                <TableHead className="text-center w-[120px] cursor-pointer p-2" onClick={() => onSort("status")}>
+                                <TableHead className="text-center w-[120px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("status")}>
                                     <div className="flex items-center justify-center gap-1">
                                         <span className="text-[13px]">Saúde Senior {getSortIcon("status")}</span>
                                         <Tooltip>

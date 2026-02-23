@@ -242,7 +242,7 @@ export default function CreativesPage() {
     const [searchParams, setSearchParams] = useSearchParams();
 
     const sortBy = searchParams.get("sortBy") || "status";
-    const sortDir = (searchParams.get("sortDir") as "asc" | "desc") || "asc";
+    const sortDir = (searchParams.get("sortDir") as "asc" | "desc") || "desc";
     const currentPage = parseInt(searchParams.get("page") || "1", 10);
     const minConversions = parseInt(searchParams.get("minConv") || "0", 10);
     const minInvestment = parseInt(searchParams.get("minInv") || "0", 10);
@@ -565,12 +565,19 @@ export default function CreativesPage() {
     };
 
     const toggleSort = (column: string) => {
-        if (sortBy === column) {
-            setSortDir(sortDir === "asc" ? "desc" : "asc");
-        } else {
-            setSortBy(column);
-            setSortDir("desc");
-        }
+        setSearchParams(prev => {
+            const next = new URLSearchParams(prev);
+            const currentSortBy = next.get("sortBy") || "status";
+            const currentSortDir = (next.get("sortDir") as "asc" | "desc") || "desc";
+
+            if (currentSortBy === column) {
+                next.set("sortDir", currentSortDir === "asc" ? "desc" : "asc");
+            } else {
+                next.set("sortBy", column);
+                next.set("sortDir", "desc");
+            }
+            return next;
+        }, { replace: true });
     };
 
     const getSortIcon = (column: string) => {
