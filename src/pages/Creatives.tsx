@@ -919,7 +919,7 @@ export default function CreativesPage() {
             .sort((a, b) => {
                 const getValue = (row: any): string | number => {
                     switch (sortBy) {
-                        case "status": return row.computedStatus || "";
+                        case "status": return row.healthScore?.score || 0;
                         case "ad_name": return row.ad_name || row.ad_id || "";
                         case "campaign_name": return row.campaign_name || "";
                         case "unidade": return row.unidade || "";
@@ -942,18 +942,10 @@ export default function CreativesPage() {
                 const bVal = getValue(b);
 
                 if (sortBy === "status") {
-                    const statusWeights: Record<string, number> = {
-                        "Scaling (Top Perform)": 1,
-                        "Stable Contributor": 2,
-                        "Em Teste": 3,
-                        "Em Aprendizado": 4,
-                        "Estável (Saturando)": 5,
-                        "Redundante (Sem Entrega)": 6,
-                        "Fadigado (Trocar)": 7
-                    };
-                    const aWeight = statusWeights[aVal.toString()] || 99;
-                    const bWeight = statusWeights[bVal.toString()] || 99;
-                    return sortDir === "asc" ? aWeight - bWeight : bWeight - aWeight;
+                    // Sort numerically by health score
+                    const nA = Number(aVal);
+                    const nB = Number(bVal);
+                    return sortDir === "asc" ? nA - nB : nB - nA;
                 }
 
                 if (sortBy === "effective_status") {

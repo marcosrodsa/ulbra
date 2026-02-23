@@ -164,41 +164,41 @@ export function CreativeTable({
             </div>
 
             <div className="rounded-md border">
-                <Table>
-                    <TableHeader>
-                        <TableRow className="hover:bg-transparent text-[13px]">
-                            <TableHead className="w-[280px] cursor-pointer p-2" onClick={() => onSort("campaign_name")}>
-                                <span className="flex items-center text-[13px]">Campanha {getSortIcon("campaign_name")}</span>
-                            </TableHead>
+                <TooltipProvider delayDuration={200}>
+                    <Table>
+                        <TableHeader>
+                            <TableRow className="hover:bg-transparent text-[13px]">
+                                <TableHead className="w-[280px] cursor-pointer p-2" onClick={() => onSort("campaign_name")}>
+                                    <span className="flex items-center text-[13px]">Campanha {getSortIcon("campaign_name")}</span>
+                                </TableHead>
 
-                            <TableHead className="w-[240px] cursor-pointer p-2" onClick={() => onSort("ad_name")}>
-                                <span className="flex items-center text-[13px]">Criativo {getSortIcon("ad_name")}</span>
-                            </TableHead>
+                                <TableHead className="w-[240px] cursor-pointer p-2" onClick={() => onSort("ad_name")}>
+                                    <span className="flex items-center text-[13px]">Criativo {getSortIcon("ad_name")}</span>
+                                </TableHead>
 
-                            <TableHead className="w-[120px] cursor-pointer p-2" onClick={() => onSort("unidade")}>
-                                <span className="flex items-center text-[13px]">Unidade {getSortIcon("unidade")}</span>
-                            </TableHead>
+                                <TableHead className="w-[120px] cursor-pointer p-2" onClick={() => onSort("unidade")}>
+                                    <span className="flex items-center text-[13px]">Unidade {getSortIcon("unidade")}</span>
+                                </TableHead>
 
-                            <TableHead className="text-right w-[70px] cursor-pointer p-2" onClick={() => onSort("ctr")}>
-                                <span className="flex items-center justify-end text-[13px]">CTR {getSortIcon("ctr")}</span>
-                            </TableHead>
+                                <TableHead className="text-right w-[70px] cursor-pointer p-2" onClick={() => onSort("ctr")}>
+                                    <span className="flex items-center justify-end text-[13px]">CTR {getSortIcon("ctr")}</span>
+                                </TableHead>
 
-                            <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => onSort("cpm")}>
-                                <span className="flex items-center justify-end text-[13px]">CPM {getSortIcon("cpm")}</span>
-                            </TableHead>
+                                <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => onSort("cpm")}>
+                                    <span className="flex items-center justify-end text-[13px]">CPM {getSortIcon("cpm")}</span>
+                                </TableHead>
 
-                            <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => onSort("cpl")}>
-                                <span className="flex items-center justify-end text-[13px]">CPL {getSortIcon("cpl")}</span>
-                            </TableHead>
+                                <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => onSort("cpl")}>
+                                    <span className="flex items-center justify-end text-[13px]">CPL {getSortIcon("cpl")}</span>
+                                </TableHead>
 
-                            <TableHead className="text-right w-[70px] cursor-pointer p-2" onClick={() => onSort("conversoes")}>
-                                <span className="flex items-center justify-end text-[13px]">Conv. {getSortIcon("conversoes")}</span>
-                            </TableHead>
+                                <TableHead className="text-right w-[70px] cursor-pointer p-2" onClick={() => onSort("conversoes")}>
+                                    <span className="flex items-center justify-end text-[13px]">Conv. {getSortIcon("conversoes")}</span>
+                                </TableHead>
 
-                            <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => onSort("reach")}>
-                                <div className="flex flex-col items-end group">
-                                    <span className="flex items-center text-[12px]">Reach/Freq {getSortIcon("reach")}</span>
-                                    <TooltipProvider>
+                                <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => onSort("reach")}>
+                                    <div className="flex flex-col items-end group">
+                                        <span className="flex items-center text-[12px]">Reach/Freq {getSortIcon("reach")}</span>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
                                                 <span className="text-[9px] text-muted-foreground border-b border-dotted cursor-help">Alcance/Saturação</span>
@@ -208,14 +208,12 @@ export function CreativeTable({
                                                 <p className="mt-1"><strong>Freq (Frequência):</strong> Média de vezes que cada pessoa viu. Alta freq = Saturação.</p>
                                             </TooltipContent>
                                         </Tooltip>
-                                    </TooltipProvider>
-                                </div>
-                            </TableHead>
+                                    </div>
+                                </TableHead>
 
-                            <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => onSort("hook_rate")}>
-                                <div className="flex flex-col items-end group">
-                                    <span className="flex items-center text-[12px]">Hook % {getSortIcon("hook_rate")}</span>
-                                    <TooltipProvider>
+                                <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => onSort("hook_rate")}>
+                                    <div className="flex flex-col items-end group">
+                                        <span className="flex items-center text-[12px]">Hook % {getSortIcon("hook_rate")}</span>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
                                                 <span className="text-[9px] text-muted-foreground border-b border-dotted cursor-help">Parada do Dedo</span>
@@ -225,14 +223,12 @@ export function CreativeTable({
                                                 <p className="mt-1"><strong>Imagem:</strong> CTR Todos (Impacto).</p>
                                             </TooltipContent>
                                         </Tooltip>
-                                    </TooltipProvider>
-                                </div>
-                            </TableHead>
+                                    </div>
+                                </TableHead>
 
-                            <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => onSort("hold_rate")}>
-                                <div className="flex flex-col items-end group">
-                                    <span className="flex items-center text-[12px]">Hold % {getSortIcon("hold_rate")}</span>
-                                    <TooltipProvider>
+                                <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => onSort("hold_rate")}>
+                                    <div className="flex flex-col items-end group">
+                                        <span className="flex items-center text-[12px]">Hold % {getSortIcon("hold_rate")}</span>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
                                                 <span className="text-[9px] text-muted-foreground border-b border-dotted cursor-help">Retenção</span>
@@ -243,20 +239,18 @@ export function CreativeTable({
                                                 <p className="mt-1"><strong>Imagem:</strong> Qualidade (Link/Todos).</p>
                                             </TooltipContent>
                                         </Tooltip>
-                                    </TooltipProvider>
-                                </div>
-                            </TableHead>
+                                    </div>
+                                </TableHead>
 
-                            <TableHead className="text-right w-[90px] cursor-pointer p-2" onClick={() => onSort("investimento")}>
-                                <span className="flex items-center justify-end text-[13px]">Invest. {getSortIcon("investimento")}</span>
-                            </TableHead>
+                                <TableHead className="text-right w-[90px] cursor-pointer p-2" onClick={() => onSort("investimento")}>
+                                    <span className="flex items-center justify-end text-[13px]">Invest. {getSortIcon("investimento")}</span>
+                                </TableHead>
 
-                            <TableHead className="w-[120px] p-2 text-center text-[13px]">Histórico CPL</TableHead>
+                                <TableHead className="w-[120px] p-2 text-center text-[13px]">Histórico CPL</TableHead>
 
-                            <TableHead className="text-center w-[120px] cursor-pointer p-2" onClick={() => onSort("status")}>
-                                <div className="flex items-center justify-center gap-1">
-                                    <span className="text-[13px]">Saúde Senior {getSortIcon("status")}</span>
-                                    <TooltipProvider>
+                                <TableHead className="text-center w-[120px] cursor-pointer p-2" onClick={() => onSort("status")}>
+                                    <div className="flex items-center justify-center gap-1">
+                                        <span className="text-[13px]">Saúde Senior {getSortIcon("status")}</span>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
                                                 <Info className="h-3 w-3 text-muted-foreground cursor-help shrink-0" onClick={e => e.stopPropagation()} />
@@ -322,357 +316,357 @@ export function CreativeTable({
                                                 </div>
                                             </TooltipContent>
                                         </Tooltip>
+                                    </div>
+                                </TableHead>
+
+                                <TableHead className="w-[60px] text-center p-2 text-[13px]" onClick={() => onSort("effective_status")}>Status</TableHead>
+                                <TableHead className="w-[40px] text-center p-2 text-[13px]">
+                                    <TooltipProvider>
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <span className="flex items-center justify-center cursor-help">
+                                                    IA
+                                                    <Info className="h-2.5 w-2.5 ml-0.5 text-muted-foreground" />
+                                                </span>
+                                            </TooltipTrigger>
+                                            <TooltipContent side="top" className="text-[11px]">
+                                                IA já analisou este criativo (ícone de brilho)
+                                            </TooltipContent>
+                                        </Tooltip>
                                     </TooltipProvider>
-                                </div>
-                            </TableHead>
+                                </TableHead>
+                            </TableRow>
+                        </TableHeader>
 
-                            <TableHead className="w-[60px] text-center p-2 text-[13px]" onClick={() => onSort("effective_status")}>Status</TableHead>
-                            <TableHead className="w-[40px] text-center p-2 text-[13px]">
-                                <TooltipProvider>
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <span className="flex items-center justify-center cursor-help">
-                                                IA
-                                                <Info className="h-2.5 w-2.5 ml-0.5 text-muted-foreground" />
-                                            </span>
-                                        </TooltipTrigger>
-                                        <TooltipContent side="top" className="text-[11px]">
-                                            IA já analisou este criativo (ícone de brilho)
-                                        </TooltipContent>
-                                    </Tooltip>
-                                </TooltipProvider>
-                            </TableHead>
-                        </TableRow>
-                    </TableHeader>
-
-                    {isLoading ? (
-                        <TableSkeleton columns={15} rows={5} />
-                    ) : (
-                        <TableBody>
-                            {paginatedData.length === 0 ? (
-                                <TableRow>
-                                    <TableCell colSpan={15} className="h-24 text-center">
-                                        Nenhum criativo encontrado.
-                                    </TableCell>
-                                </TableRow>
-                            ) : (
-                                paginatedData.map((row) => (
-                                    <TableRow key={row.ad_id} className="group hover:bg-muted/50 text-[13px]">
-                                        <TableCell className="p-2 max-w-[200px]">
-                                            <TooltipProvider>
-                                                <Tooltip>
-                                                    <TooltipTrigger asChild>
-                                                        <div className="text-foreground truncate cursor-help" title={row.campaign_name}>
-                                                            {row.campaign_name}
-                                                        </div>
-                                                    </TooltipTrigger>
-                                                    <TooltipContent side="right" className="max-w-[300px] text-[11px]">
-                                                        {row.campaign_name}
-                                                    </TooltipContent>
-                                                </Tooltip>
-                                            </TooltipProvider>
+                        {isLoading ? (
+                            <TableSkeleton columns={15} rows={5} />
+                        ) : (
+                            <TableBody>
+                                {paginatedData.length === 0 ? (
+                                    <TableRow>
+                                        <TableCell colSpan={15} className="h-24 text-center">
+                                            Nenhum criativo encontrado.
                                         </TableCell>
+                                    </TableRow>
+                                ) : (
+                                    paginatedData.map((row) => (
+                                        <TableRow key={row.ad_id} className="group hover:bg-muted/50 text-[13px]">
+                                            <TableCell className="p-2 max-w-[200px]">
+                                                <TooltipProvider>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <div className="text-foreground truncate cursor-help" title={row.campaign_name}>
+                                                                {row.campaign_name}
+                                                            </div>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent side="right" className="max-w-[300px] text-[11px]">
+                                                            {row.campaign_name}
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                </TooltipProvider>
+                                            </TableCell>
 
-                                        <TableCell className="p-2 max-w-[240px]">
-                                            <div className="flex gap-2 min-w-0 items-center">
-                                                <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md border bg-muted group/image">
-                                                    {row.thumbnail_url || row.image_url ? (
-                                                        <HoverCard>
-                                                            <HoverCardTrigger asChild>
-                                                                <div className="h-full w-full cursor-pointer">
+                                            <TableCell className="p-2 max-w-[240px]">
+                                                <div className="flex gap-2 min-w-0 items-center">
+                                                    <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md border bg-muted group/image">
+                                                        {row.thumbnail_url || row.image_url ? (
+                                                            <HoverCard>
+                                                                <HoverCardTrigger asChild>
+                                                                    <div className="h-full w-full cursor-pointer">
+                                                                        <img
+                                                                            src={row.thumbnail_url || row.image_url}
+                                                                            alt={row.ad_name || ""}
+                                                                            className="h-full w-full object-cover transition-transform duration-300 group-hover/image:scale-110"
+                                                                            loading="lazy"
+                                                                        />
+                                                                    </div>
+                                                                </HoverCardTrigger>
+                                                                <HoverCardContent className="w-[320px] p-0 overflow-hidden" side="right" align="center">
                                                                     <img
                                                                         src={row.thumbnail_url || row.image_url}
                                                                         alt={row.ad_name || ""}
-                                                                        className="h-full w-full object-cover transition-transform duration-300 group-hover/image:scale-110"
+                                                                        className="w-full h-auto object-cover"
                                                                         loading="lazy"
                                                                     />
-                                                                </div>
-                                                            </HoverCardTrigger>
-                                                            <HoverCardContent className="w-[320px] p-0 overflow-hidden" side="right" align="center">
-                                                                <img
-                                                                    src={row.thumbnail_url || row.image_url}
-                                                                    alt={row.ad_name || ""}
-                                                                    className="w-full h-auto object-cover"
-                                                                    loading="lazy"
-                                                                />
-                                                            </HoverCardContent>
-                                                        </HoverCard>
-                                                    ) : (
-                                                        <div className="flex h-full w-full items-center justify-center bg-secondary">
-                                                            <Image className="h-4 w-4" />
-                                                        </div>
-                                                    )}
-                                                </div>
-                                                <div className="flex flex-col min-w-0">
-                                                    <a
-                                                        href={row.preview_shareable_link || row.image_url || `https://www.facebook.com/ads/library/?id=${row.ad_id}`}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
-                                                    >
-                                                        <span className="truncate">{row.ad_name || "Sem Nome"}</span>
-                                                        <ExternalLink className="h-2.5 w-2.5 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
-                                                    </a>
-                                                    <div className="flex items-center gap-1">
-                                                        <Badge variant="outline" className="px-1 py-0 h-4 text-[9px] border-primary/20 text-muted-foreground line-clamp-1 truncate">
-                                                            {row.creative_type || "Anúncio"}
-                                                        </Badge>
-                                                        {row.has_insights && (
-                                                            <span className="text-[9px] text-purple-600 font-medium flex items-center gap-0.5">
-                                                                <Sparkles className="h-2 w-2" /> IA
-                                                            </span>
+                                                                </HoverCardContent>
+                                                            </HoverCard>
+                                                        ) : (
+                                                            <div className="flex h-full w-full items-center justify-center bg-secondary">
+                                                                <Image className="h-4 w-4" />
+                                                            </div>
                                                         )}
                                                     </div>
+                                                    <div className="flex flex-col min-w-0">
+                                                        <a
+                                                            href={row.preview_shareable_link || row.image_url || `https://www.facebook.com/ads/library/?id=${row.ad_id}`}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+                                                        >
+                                                            <span className="truncate">{row.ad_name || "Sem Nome"}</span>
+                                                            <ExternalLink className="h-2.5 w-2.5 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
+                                                        </a>
+                                                        <div className="flex items-center gap-1">
+                                                            <Badge variant="outline" className="px-1 py-0 h-4 text-[9px] border-primary/20 text-muted-foreground line-clamp-1 truncate">
+                                                                {row.creative_type || "Anúncio"}
+                                                            </Badge>
+                                                            {row.has_insights && (
+                                                                <span className="text-[9px] text-purple-600 font-medium flex items-center gap-0.5">
+                                                                    <Sparkles className="h-2 w-2" /> IA
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </TableCell>
+                                            </TableCell>
 
-                                        <TableCell className="p-2 text-muted-foreground max-w-[120px]">
-                                            <div className="flex flex-col min-w-0" title={`${row.unidade} - ${row.curso}`}>
-                                                <div className="font-medium text-foreground leading-tight text-[12px] truncate">{row.unidade}</div>
-                                                <div className="text-[11px] leading-tight opacity-80 truncate">{row.curso}</div>
-                                            </div>
-                                        </TableCell>
+                                            <TableCell className="p-2 text-muted-foreground max-w-[120px]">
+                                                <div className="flex flex-col min-w-0" title={`${row.unidade} - ${row.curso}`}>
+                                                    <div className="font-medium text-foreground leading-tight text-[12px] truncate">{row.unidade}</div>
+                                                    <div className="text-[11px] leading-tight opacity-80 truncate">{row.curso}</div>
+                                                </div>
+                                            </TableCell>
 
-                                        <TableCell className="p-2 text-right">
-                                            <div className={cn("font-medium font-mono text-[12px]", (row.ctr || 0) > 0.015 ? "text-emerald-600" : "")}>
-                                                {pct(row.ctr)}
-                                            </div>
-                                        </TableCell>
+                                            <TableCell className="p-2 text-right">
+                                                <div className={cn("font-medium font-mono text-[12px]", (row.ctr || 0) > 0.015 ? "text-emerald-600" : "")}>
+                                                    {pct(row.ctr)}
+                                                </div>
+                                            </TableCell>
 
-                                        <TableCell className="p-2 text-right">
-                                            <div className="font-medium font-mono text-[12px] text-muted-foreground">
-                                                {brl((row.investimento / (row.impressoes || 1)) * 1000)}
-                                            </div>
-                                        </TableCell>
+                                            <TableCell className="p-2 text-right">
+                                                <div className="font-medium font-mono text-[12px] text-muted-foreground">
+                                                    {brl((row.investimento / (row.impressoes || 1)) * 1000)}
+                                                </div>
+                                            </TableCell>
 
-                                        <TableCell className="p-2 text-right">
-                                            <div className={cn(
-                                                "font-medium font-mono text-[12px]",
-                                                !row.cpl ? "text-muted-foreground" :
-                                                    avgCPL && row.cpl <= avgCPL ? "text-emerald-600" :
-                                                        avgCPL && row.cpl <= avgCPL * 1.3 ? "text-amber-500" :
-                                                            "text-red-600"
-                                            )}>
-                                                {brl(row.cpl)}
-                                            </div>
-                                        </TableCell>
+                                            <TableCell className="p-2 text-right">
+                                                <div className={cn(
+                                                    "font-medium font-mono text-[12px]",
+                                                    !row.cpl ? "text-muted-foreground" :
+                                                        avgCPL && row.cpl <= avgCPL ? "text-emerald-600" :
+                                                            avgCPL && row.cpl <= avgCPL * 1.3 ? "text-amber-500" :
+                                                                "text-red-600"
+                                                )}>
+                                                    {brl(row.cpl)}
+                                                </div>
+                                            </TableCell>
 
-                                        <TableCell className="p-2 text-right">
-                                            <div className="font-medium font-mono text-[12px]">{row.conversoes}</div>
-                                        </TableCell>
+                                            <TableCell className="p-2 text-right">
+                                                <div className="font-medium font-mono text-[12px]">{row.conversoes}</div>
+                                            </TableCell>
 
-                                        <TableCell className="p-2 text-right">
-                                            <div className="flex flex-col items-end">
-                                                <span className="font-mono text-[11px] font-medium">{row.reach?.toLocaleString() || "-"}</span>
-                                                <Badge variant="outline" className="px-1 py-0 h-3 text-[9px] border-slate-200 text-slate-500">
-                                                    {row.frequency?.toFixed(2) || "1.00"}x
-                                                </Badge>
-                                            </div>
-                                        </TableCell>
+                                            <TableCell className="p-2 text-right">
+                                                <div className="flex flex-col items-end">
+                                                    <span className="font-mono text-[11px] font-medium">{row.reach?.toLocaleString() || "-"}</span>
+                                                    <Badge variant="outline" className="px-1 py-0 h-3 text-[9px] border-slate-200 text-slate-500">
+                                                        {row.frequency?.toFixed(2) || "1.00"}x
+                                                    </Badge>
+                                                </div>
+                                            </TableCell>
 
-                                        <TableCell className="p-2 text-right">
-                                            <div className="font-mono text-[11px] font-bold">
-                                                {(row.hook_rate !== null && row.hook_rate !== undefined) ? `${row.hook_rate}%` : "-"}
-                                            </div>
-                                        </TableCell>
+                                            <TableCell className="p-2 text-right">
+                                                <div className="font-mono text-[11px] font-bold">
+                                                    {(row.hook_rate !== null && row.hook_rate !== undefined) ? `${row.hook_rate}%` : "-"}
+                                                </div>
+                                            </TableCell>
 
-                                        <TableCell className="p-2 text-right">
-                                            <div className="font-mono text-[11px] font-bold">
-                                                {(row.hold_rate !== null && row.hold_rate !== undefined) ? `${row.hold_rate}%` : "-"}
-                                            </div>
-                                        </TableCell>
+                                            <TableCell className="p-2 text-right">
+                                                <div className="font-mono text-[11px] font-bold">
+                                                    {(row.hold_rate !== null && row.hold_rate !== undefined) ? `${row.hold_rate}%` : "-"}
+                                                </div>
+                                            </TableCell>
 
-                                        <TableCell className="p-2 text-right text-muted-foreground font-mono text-[12px]">
-                                            {brl(row.investimento)}
-                                        </TableCell>
+                                            <TableCell className="p-2 text-right text-muted-foreground font-mono text-[12px]">
+                                                {brl(row.investimento)}
+                                            </TableCell>
 
-                                        <TableCell className="p-2 w-[120px]">
-                                            <CplSparkline
-                                                data={row.dailyHistory || []}
-                                                avgCpl={avgCPL || 0}
-                                                width={100}
-                                                height={32}
-                                            />
-                                        </TableCell>
-
-                                        <TableCell className="p-2 text-center">
-                                            <HoverCard openDelay={200} closeDelay={100}>
-                                                <HoverCardTrigger asChild>
-                                                    <div className="flex flex-col items-center gap-1.5 cursor-help group">
-                                                        <div className="relative flex items-center justify-center">
-                                                            <svg className="w-10 h-10 transform -rotate-90">
-                                                                <circle
-                                                                    cx="20" cy="20" r="16"
-                                                                    stroke="currentColor"
-                                                                    strokeWidth="3.5"
-                                                                    fill="transparent"
-                                                                    className="text-muted/20"
-                                                                />
-                                                                <circle
-                                                                    cx="20" cy="20" r="16"
-                                                                    stroke="currentColor"
-                                                                    strokeWidth="3.5"
-                                                                    strokeDasharray={100}
-                                                                    strokeDashoffset={100 - (row.healthScore?.score || 0)}
-                                                                    strokeLinecap="round"
-                                                                    fill="transparent"
-                                                                    className={cn(
-                                                                        "transition-all duration-1000",
-                                                                        row.healthScore?.color === 'emerald' ? "text-emerald-500" :
-                                                                            row.healthScore?.color === 'emerald-light' ? "text-emerald-400" :
-                                                                                row.healthScore?.color === 'amber' ? "text-amber-500" :
-                                                                                    row.healthScore?.color === 'red' ? "text-red-500" : "text-blue-500"
-                                                                    )}
-                                                                />
-                                                            </svg>
-                                                            <span className="absolute text-[10px] font-bold">{row.healthScore?.score}</span>
-                                                        </div>
-                                                        <Badge className={cn(
-                                                            "text-[9px] px-1.5 py-0 min-w-[70px] justify-center uppercase font-black tracking-tighter shadow-sm",
-                                                            row.healthScore?.color === 'emerald' ? "bg-emerald-600 text-white" :
-                                                                row.healthScore?.color === 'emerald-light' ? "bg-emerald-500/80 text-white" :
-                                                                    row.healthScore?.color === 'amber' ? "bg-amber-500 text-white" :
-                                                                        row.healthScore?.color === 'red' ? "bg-red-600 text-white" : "bg-blue-600 text-white"
-                                                        )}>
-                                                            {row.healthScore?.action}
-                                                        </Badge>
-                                                    </div>
-                                                </HoverCardTrigger>
-                                                <HoverCardContent side="left" className="w-[300px] p-4 space-y-4 shadow-2xl border-border/50 bg-popover text-popover-foreground z-50">
-                                                    <div className="space-y-1.5">
-                                                        <div className="flex justify-between items-baseline border-b border-dotted pb-1">
-                                                            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Pilar de Saúde</p>
-                                                            <span className="text-sm font-bold">{row.healthScore?.score}/100</span>
-                                                        </div>
-                                                        <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                                                            <div
-                                                                className={`h-full transition-all ${row.healthScore?.score >= 80 ? 'bg-emerald-500' : row.healthScore?.score >= 50 ? 'bg-amber-500' : 'bg-rose-500'}`}
-                                                                style={{ width: `${row.healthScore?.score}%` }}
-                                                            />
-                                                        </div>
-                                                    </div>
-
-                                                    <div className="space-y-4 pt-1">
-                                                        {/* Eficiência */}
-                                                        <div className="space-y-1.5">
-                                                            <div className="flex justify-between items-center text-[10px] uppercase font-bold">
-                                                                <TooltipProvider>
-                                                                    <Tooltip>
-                                                                        <TooltipTrigger asChild>
-                                                                            <span className="cursor-help border-b border-transparent hover:border-muted-foreground transition-colors">
-                                                                                Eficiência ({brl(row.cpl)})
-                                                                            </span>
-                                                                        </TooltipTrigger>
-                                                                        <TooltipContent side="right" className="max-w-[200px] text-[11px]">
-                                                                            CPL {brl(row.cpl)} é {row.cpl && avgCPL && row.cpl < avgCPL ? "elite" : "acima da média"}
-                                                                            {row.cpl && avgCPL ? ` (${((row.cpl / avgCPL - 1) * 100).toFixed(0)}% vs média ${brl(avgCPL)})` : ""}.
-                                                                            {row.healthScore?.pillars?.efficiency === 100 ? " Nota Máxima." : ""}
-                                                                        </TooltipContent>
-                                                                    </Tooltip>
-                                                                </TooltipProvider>
-                                                                <span>{row.healthScore?.pillars?.efficiency || 0}%</span>
-                                                            </div>
-                                                            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                                                                <div className="h-full bg-emerald-500 transition-all" style={{ width: `${row.healthScore?.pillars?.efficiency || 0}%` }} />
-                                                            </div>
-                                                        </div>
-
-                                                        {/* Atenção/Ret */}
-                                                        <div className="space-y-1.5">
-                                                            <div className="flex justify-between items-center text-[10px] uppercase font-bold">
-                                                                <TooltipProvider>
-                                                                    <Tooltip>
-                                                                        <TooltipTrigger asChild>
-                                                                            <span className="cursor-help border-b border-transparent hover:border-muted-foreground transition-colors flex items-center gap-1">
-                                                                                Atenção/Ret. 🖼️
-                                                                            </span>
-                                                                        </TooltipTrigger>
-                                                                        <TooltipContent side="right" className="max-w-[220px] text-[11px]">
-                                                                            Hook {row.hook_rate?.toFixed(2)}% | Hold {row.hold_rate?.toFixed(1)}%.
-                                                                            {row.hook_rate && row.hook_rate < (row.creative_type === "VIDEO" ? 0.25 : 0.01) ? " ⚠️ Criativo não para o scroll." : " Desempenho saudável."}
-                                                                        </TooltipContent>
-                                                                    </Tooltip>
-                                                                </TooltipProvider>
-                                                                <span>{row.healthScore?.pillars?.attention || row.healthScore?.pillars?.stability || 0}%</span>
-                                                            </div>
-                                                            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                                                                <div className="h-full bg-blue-500 transition-all" style={{ width: `${row.healthScore?.pillars?.attention || row.healthScore?.pillars?.stability || 0}%` }} />
-                                                            </div>
-                                                        </div>
-
-                                                        {/* Frequência */}
-                                                        <div className="space-y-1.5">
-                                                            <div className="flex justify-between items-center text-[10px] uppercase font-bold">
-                                                                <TooltipProvider>
-                                                                    <Tooltip>
-                                                                        <TooltipTrigger asChild>
-                                                                            <span className="cursor-help border-b border-transparent hover:border-muted-foreground transition-colors">
-                                                                                Frequência ({row.frequency?.toFixed(2)}X)
-                                                                            </span>
-                                                                        </TooltipTrigger>
-                                                                        <TooltipContent side="right" className="max-w-[200px] text-[11px]">
-                                                                            Frequência {row.frequency?.toFixed(2)}x — Saudável (Abaixo de 1.8x). Nota Máxima.
-                                                                        </TooltipContent>
-                                                                    </Tooltip>
-                                                                </TooltipProvider>
-                                                                <span>100%</span>
-                                                            </div>
-                                                            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                                                                <div className="h-full bg-purple-500 transition-all" style={{ width: "100%" }} />
-                                                            </div>
-                                                        </div>
-
-                                                        {/* Volume */}
-                                                        <div className="space-y-1.5">
-                                                            <div className="flex justify-between items-center text-[10px] uppercase font-bold">
-                                                                <TooltipProvider>
-                                                                    <Tooltip>
-                                                                        <TooltipTrigger asChild>
-                                                                            <span className="cursor-help border-b border-transparent hover:border-muted-foreground transition-colors">
-                                                                                Volume ({row.conversoes} Conv.)
-                                                                            </span>
-                                                                        </TooltipTrigger>
-                                                                        <TooltipContent side="right" className="max-w-[200px] text-[11px]">
-                                                                            {row.conversoes}/20 conversões — confiança {row.healthScore?.pillars?.volume >= 80 ? "alta" : row.healthScore?.pillars?.volume >= 40 ? "parcial" : "limitada"} ({row.healthScore?.pillars?.volume || 0}%)
-                                                                        </TooltipContent>
-                                                                    </Tooltip>
-                                                                </TooltipProvider>
-                                                                <span>{row.healthScore?.pillars?.volume || 0}%</span>
-                                                            </div>
-                                                            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                                                                <div className="h-full bg-amber-500 transition-all" style={{ width: `${row.healthScore?.pillars?.volume || 0}%` }} />
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <div className="pt-4 mt-2 border-t">
-                                                        <p className="text-[11px] leading-relaxed text-slate-500 italic">
-                                                            <strong>Nota do Especialista:</strong> {row.healthScore?.score >= 80 ? "Performance excelente: escalar com confiança." : row.healthScore?.score >= 50 ? "Performance estável: manter vigilância e otimizar funil se o CPL subir." : "Performance crítica: considerar pausar ou trocar criativo."}
-                                                        </p>
-                                                    </div>
-                                                </HoverCardContent>
-                                            </HoverCard>
-                                        </TableCell>
-
-                                        <TableCell className="p-2 text-center">
-                                            <div className="flex items-center justify-center">
-                                                <Switch
-                                                    checked={row.effective_status === 'ACTIVE'}
-                                                    className="data-[state=checked]:bg-blue-600 h-4 w-7 pointer-events-none scale-75"
+                                            <TableCell className="p-2 w-[120px]">
+                                                <CplSparkline
+                                                    data={row.dailyHistory || []}
+                                                    avgCpl={avgCPL || 0}
+                                                    width={100}
+                                                    height={32}
                                                 />
-                                            </div>
-                                        </TableCell>
+                                            </TableCell>
 
-                                        <TableCell className="p-2 text-center">
-                                            {renderAnalysisHover(row, () => onOpenInsights(row))}
-                                        </TableCell>
-                                    </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    )}
-                </Table>
+                                            <TableCell className="p-2 text-center">
+                                                <HoverCard openDelay={200} closeDelay={100}>
+                                                    <HoverCardTrigger asChild>
+                                                        <div className="flex flex-col items-center gap-1.5 cursor-help group">
+                                                            <div className="relative flex items-center justify-center">
+                                                                <svg className="w-10 h-10 transform -rotate-90">
+                                                                    <circle
+                                                                        cx="20" cy="20" r="16"
+                                                                        stroke="currentColor"
+                                                                        strokeWidth="3.5"
+                                                                        fill="transparent"
+                                                                        className="text-muted/20"
+                                                                    />
+                                                                    <circle
+                                                                        cx="20" cy="20" r="16"
+                                                                        stroke="currentColor"
+                                                                        strokeWidth="3.5"
+                                                                        strokeDasharray={100}
+                                                                        strokeDashoffset={100 - (row.healthScore?.score || 0)}
+                                                                        strokeLinecap="round"
+                                                                        fill="transparent"
+                                                                        className={cn(
+                                                                            "transition-all duration-1000",
+                                                                            row.healthScore?.color === 'emerald' ? "text-emerald-500" :
+                                                                                row.healthScore?.color === 'emerald-light' ? "text-emerald-400" :
+                                                                                    row.healthScore?.color === 'amber' ? "text-amber-500" :
+                                                                                        row.healthScore?.color === 'red' ? "text-red-500" : "text-blue-500"
+                                                                        )}
+                                                                    />
+                                                                </svg>
+                                                                <span className="absolute text-[10px] font-bold">{row.healthScore?.score}</span>
+                                                            </div>
+                                                            <Badge className={cn(
+                                                                "text-[9px] px-1.5 py-0 min-w-[70px] justify-center uppercase font-black tracking-tighter shadow-sm",
+                                                                row.healthScore?.color === 'emerald' ? "bg-emerald-600 text-white" :
+                                                                    row.healthScore?.color === 'emerald-light' ? "bg-emerald-500/80 text-white" :
+                                                                        row.healthScore?.color === 'amber' ? "bg-amber-500 text-white" :
+                                                                            row.healthScore?.color === 'red' ? "bg-red-600 text-white" : "bg-blue-600 text-white"
+                                                            )}>
+                                                                {row.healthScore?.action}
+                                                            </Badge>
+                                                        </div>
+                                                    </HoverCardTrigger>
+                                                    <HoverCardContent side="left" className="w-[300px] p-4 space-y-4 shadow-2xl border-border/50 bg-popover text-popover-foreground z-50">
+                                                        <div className="space-y-1.5">
+                                                            <div className="flex justify-between items-baseline border-b border-dotted pb-1">
+                                                                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Pilar de Saúde</p>
+                                                                <span className="text-sm font-bold">{row.healthScore?.score}/100</span>
+                                                            </div>
+                                                            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                                                                <div
+                                                                    className={`h-full transition-all ${row.healthScore?.score >= 80 ? 'bg-emerald-500' : row.healthScore?.score >= 50 ? 'bg-amber-500' : 'bg-rose-500'}`}
+                                                                    style={{ width: `${row.healthScore?.score}%` }}
+                                                                />
+                                                            </div>
+                                                        </div>
+
+                                                        <div className="space-y-4 pt-1">
+                                                            {/* Eficiência */}
+                                                            <div className="space-y-1.5">
+                                                                <div className="flex justify-between items-center text-[10px] uppercase font-bold">
+                                                                    <TooltipProvider>
+                                                                        <Tooltip>
+                                                                            <TooltipTrigger asChild>
+                                                                                <span className="cursor-help border-b border-transparent hover:border-muted-foreground transition-colors">
+                                                                                    Eficiência ({brl(row.cpl)})
+                                                                                </span>
+                                                                            </TooltipTrigger>
+                                                                            <TooltipContent side="right" className="max-w-[200px] text-[11px]">
+                                                                                CPL {brl(row.cpl)} é {row.cpl && avgCPL && row.cpl < avgCPL ? "elite" : "acima da média"}
+                                                                                {row.cpl && avgCPL ? ` (${((row.cpl / avgCPL - 1) * 100).toFixed(0)}% vs média ${brl(avgCPL)})` : ""}.
+                                                                                {row.healthScore?.pillars?.efficiency === 100 ? " Nota Máxima." : ""}
+                                                                            </TooltipContent>
+                                                                        </Tooltip>
+                                                                    </TooltipProvider>
+                                                                    <span>{row.healthScore?.pillars?.efficiency || 0}%</span>
+                                                                </div>
+                                                                <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                                                                    <div className="h-full bg-emerald-500 transition-all" style={{ width: `${row.healthScore?.pillars?.efficiency || 0}%` }} />
+                                                                </div>
+                                                            </div>
+
+                                                            {/* Atenção/Ret */}
+                                                            <div className="space-y-1.5">
+                                                                <div className="flex justify-between items-center text-[10px] uppercase font-bold">
+                                                                    <TooltipProvider>
+                                                                        <Tooltip>
+                                                                            <TooltipTrigger asChild>
+                                                                                <span className="cursor-help border-b border-transparent hover:border-muted-foreground transition-colors flex items-center gap-1">
+                                                                                    Atenção/Ret. 🖼️
+                                                                                </span>
+                                                                            </TooltipTrigger>
+                                                                            <TooltipContent side="right" className="max-w-[220px] text-[11px]">
+                                                                                Hook {row.hook_rate?.toFixed(2)}% | Hold {row.hold_rate?.toFixed(1)}%.
+                                                                                {row.hook_rate && row.hook_rate < (row.creative_type === "VIDEO" ? 0.25 : 0.01) ? " ⚠️ Criativo não para o scroll." : " Desempenho saudável."}
+                                                                            </TooltipContent>
+                                                                        </Tooltip>
+                                                                    </TooltipProvider>
+                                                                    <span>{row.healthScore?.pillars?.attention || row.healthScore?.pillars?.stability || 0}%</span>
+                                                                </div>
+                                                                <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                                                                    <div className="h-full bg-blue-500 transition-all" style={{ width: `${row.healthScore?.pillars?.attention || row.healthScore?.pillars?.stability || 0}%` }} />
+                                                                </div>
+                                                            </div>
+
+                                                            {/* Frequência */}
+                                                            <div className="space-y-1.5">
+                                                                <div className="flex justify-between items-center text-[10px] uppercase font-bold">
+                                                                    <TooltipProvider>
+                                                                        <Tooltip>
+                                                                            <TooltipTrigger asChild>
+                                                                                <span className="cursor-help border-b border-transparent hover:border-muted-foreground transition-colors">
+                                                                                    Frequência ({row.frequency?.toFixed(2)}X)
+                                                                                </span>
+                                                                            </TooltipTrigger>
+                                                                            <TooltipContent side="right" className="max-w-[200px] text-[11px]">
+                                                                                Frequência {row.frequency?.toFixed(2)}x — Saudável (Abaixo de 1.8x). Nota Máxima.
+                                                                            </TooltipContent>
+                                                                        </Tooltip>
+                                                                    </TooltipProvider>
+                                                                    <span>100%</span>
+                                                                </div>
+                                                                <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                                                                    <div className="h-full bg-purple-500 transition-all" style={{ width: "100%" }} />
+                                                                </div>
+                                                            </div>
+
+                                                            {/* Volume */}
+                                                            <div className="space-y-1.5">
+                                                                <div className="flex justify-between items-center text-[10px] uppercase font-bold">
+                                                                    <TooltipProvider>
+                                                                        <Tooltip>
+                                                                            <TooltipTrigger asChild>
+                                                                                <span className="cursor-help border-b border-transparent hover:border-muted-foreground transition-colors">
+                                                                                    Volume ({row.conversoes} Conv.)
+                                                                                </span>
+                                                                            </TooltipTrigger>
+                                                                            <TooltipContent side="right" className="max-w-[200px] text-[11px]">
+                                                                                {row.conversoes}/20 conversões — confiança {row.healthScore?.pillars?.volume >= 80 ? "alta" : row.healthScore?.pillars?.volume >= 40 ? "parcial" : "limitada"} ({row.healthScore?.pillars?.volume || 0}%)
+                                                                            </TooltipContent>
+                                                                        </Tooltip>
+                                                                    </TooltipProvider>
+                                                                    <span>{row.healthScore?.pillars?.volume || 0}%</span>
+                                                                </div>
+                                                                <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                                                                    <div className="h-full bg-amber-500 transition-all" style={{ width: `${row.healthScore?.pillars?.volume || 0}%` }} />
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div className="pt-4 mt-2 border-t">
+                                                            <p className="text-[11px] leading-relaxed text-slate-500 italic">
+                                                                <strong>Nota do Especialista:</strong> {row.healthScore?.score >= 80 ? "Performance excelente: escalar com confiança." : row.healthScore?.score >= 50 ? "Performance estável: manter vigilância e otimizar funil se o CPL subir." : "Performance crítica: considerar pausar ou trocar criativo."}
+                                                            </p>
+                                                        </div>
+                                                    </HoverCardContent>
+                                                </HoverCard>
+                                            </TableCell>
+
+                                            <TableCell className="p-2 text-center">
+                                                <div className="flex items-center justify-center">
+                                                    <Switch
+                                                        checked={row.effective_status === 'ACTIVE'}
+                                                        className="data-[state=checked]:bg-blue-600 h-4 w-7 pointer-events-none scale-75"
+                                                    />
+                                                </div>
+                                            </TableCell>
+
+                                            <TableCell className="p-2 text-center">
+                                                {renderAnalysisHover(row, () => onOpenInsights(row))}
+                                            </TableCell>
+                                        </TableRow>
+                                    ))
+                                )}
+                            </TableBody>
+                        )}
+                    </Table>
+                </TooltipProvider>
             </div>
 
             {totalPages > 1 && (
