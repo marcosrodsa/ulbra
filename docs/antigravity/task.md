@@ -1,0 +1,43 @@
+# Task: Add DashAds-Ulbra project
+
+- [x] Research and Planning <!-- id: 0 -->
+    - [x] List current project contents <!-- id: 1 -->
+    - [x] Clone dashads-ulbra repository <!-- id: 2 -->
+    - [x] Compare projects and decide integration strategy <!-- id: 3 -->
+- [x] Implementation <!-- id: 4 -->
+    - [x] Add files to the project <!-- id: 5 -->
+    - [x] Run necessary commands (install dependencies, etc.) <!-- id: 6 -->
+- [x] Verification <!-- id: 7 -->
+    - [x] Verify build/run status <!-- id: 8 -->
+- [x] Environment Bootstrap <!-- id: 9 -->
+    - [x] Audit CLI tools <!-- id: 10 -->
+    - [x] Install missing essential tools (gh) <!-- id: 11 -->
+    - [x] Authenticate services (GitHub) <!-- id: 12 -->
+    - [x] Initialize local Git repository <!-- id: 14 -->
+    - [x] Create/Link GitHub repository <!-- id: 13 -->
+- [x] Architecture & Discovery <!-- id: 15 -->
+    - [x] Research discovery workflows <!-- id: 16 -->
+    - [x] Execute brownfield-discovery (if requested) <!-- id: 17 -->
+- [x] Technical Debt Resolution - Phase 1: Database Foundation <!-- id: 18 -->
+    - [x] Mapear e Extrair `sql/` para Baseline Migration (`0001_initial_schema.sql`) <!-- id: 19 -->
+    - [x] Injetar FK Constraints rígidas em `fact_creative_insights` e tabelas satélites <!-- id: 20 -->
+    - [x] Migrar `vw_creative_analysis_complete` para `MATERIALIZED VIEW` + pg_cron <!-- id: 21 -->
+    - [x] Limitar políticas RLS para dados Auth JWT estritos <!-- id: 22 -->
+- [x] Technical Debt Resolution - Phase 2: Frontend Estrangulamento Visual <!-- id: 23 -->
+    - [x] Quebrar `Creatives.tsx` em submódulos (`components/creatives/`) <!-- id: 24 -->
+    - [x] Transformar filtros React State em SearchParams URL <!-- id: 25 -->
+    - [x] Integrar Skeletons (Shadcn) de alta fidelidade ao TanStack Query <!-- id: 26 -->
+- [x] Technical Debt Resolution - Phase 3: DB & Tooling Refinement <!-- id: 27 -->
+    - [x] Mover scripts soltos para `.scripts/` (SYS-01) <!-- id: 28 -->
+    - [x] Instalar e configurar Husky + lint-staged (SYS-02) <!-- id: 29 -->
+    - [x] Criar migration 0005 com índices para `fact_ads_performance_daily` (DB-05) <!-- id: 30 -->
+- [x] Technical Debt Resolution - Phase 4: Frontend Budget Refactoring <!-- id: 31 -->
+    - [x] Extrair componentes de gráfico (`BudgetCharts.tsx`) <!-- id: 32 -->
+    - [x] Extrair lógica pesada de CSV para `lib/budget-csv-export.ts` <!-- id: 33 -->
+    - [x] Refatorar e enxugar `Budget.tsx` <!-- id: 34 -->
+    - [x] Fix `FunnelStrategyChart` data keys (`unidade`/`gasto_real`)
+    - [x] Ajustar Grid Layout (3 colunas) e Margens para legibilidade
+    - [x] Converter Gráfico de Estratégia para Donut com porcentagens
+    - [x] Sincronizar dados do Donut com a agregação exata da tabela (hybridRows)
+    - [x] Corrigir opacidade e z-index da barra de filtros fixa
+    - [x] Commit e Push das correções de UI/UX (Conclusão da Phase 4) <!-- id: 35 -->
