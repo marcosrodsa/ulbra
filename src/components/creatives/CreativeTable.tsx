@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import * as React from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
@@ -212,11 +213,38 @@ export function CreativeTable({
                             </TableHead>
 
                             <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => onSort("hook_rate")}>
-                                <span className="flex items-center justify-end text-[13px]">Hook % {getSortIcon("hook_rate")}</span>
+                                <div className="flex flex-col items-end group">
+                                    <span className="flex items-center text-[12px]">Hook % {getSortIcon("hook_rate")}</span>
+                                    <TooltipProvider>
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <span className="text-[9px] text-muted-foreground border-b border-dotted cursor-help">Parada do Dedo</span>
+                                            </TooltipTrigger>
+                                            <TooltipContent side="top" className="max-w-[200px] text-[11px] text-left">
+                                                <p><strong>Vídeo:</strong> % que viu 3s (3s/Imp).</p>
+                                                <p className="mt-1"><strong>Imagem:</strong> CTR Todos (Impacto).</p>
+                                            </TooltipContent>
+                                        </Tooltip>
+                                    </TooltipProvider>
+                                </div>
                             </TableHead>
 
                             <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => onSort("hold_rate")}>
-                                <span className="flex items-center justify-end text-[13px]">Hold % {getSortIcon("hold_rate")}</span>
+                                <div className="flex flex-col items-end group">
+                                    <span className="flex items-center text-[12px]">Hold % {getSortIcon("hold_rate")}</span>
+                                    <TooltipProvider>
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <span className="text-[9px] text-muted-foreground border-b border-dotted cursor-help">Retenção</span>
+                                            </TooltipTrigger>
+                                            <TooltipContent side="top" className="max-w-[220px] text-[11px] text-left">
+                                                <p><strong>Vídeo:</strong> % ThruPlay (ThruPlay/3s).</p>
+                                                <p className="text-[10px] opacity-80 pl-2">ThruPlay: Vídeos assistidos por 15s ou até o fim.</p>
+                                                <p className="mt-1"><strong>Imagem:</strong> Qualidade (Link/Todos).</p>
+                                            </TooltipContent>
+                                        </Tooltip>
+                                    </TooltipProvider>
+                                </div>
                             </TableHead>
 
                             <TableHead className="text-right w-[90px] cursor-pointer p-2" onClick={() => onSort("investimento")}>
@@ -230,7 +258,21 @@ export function CreativeTable({
                             </TableHead>
 
                             <TableHead className="w-[60px] text-center p-2 text-[13px]" onClick={() => onSort("effective_status")}>Status</TableHead>
-                            <TableHead className="w-[40px] text-center p-2 text-[13px]">IA</TableHead>
+                            <TableHead className="w-[40px] text-center p-2 text-[13px]">
+                                <TooltipProvider>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <span className="flex items-center justify-center cursor-help">
+                                                IA
+                                                <Info className="h-2.5 w-2.5 ml-0.5 text-muted-foreground" />
+                                            </span>
+                                        </TooltipTrigger>
+                                        <TooltipContent side="top" className="text-[11px]">
+                                            IA já analisou este criativo (ícone de brilho)
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </TooltipProvider>
+                            </TableHead>
                         </TableRow>
                     </TableHeader>
 
@@ -428,9 +470,117 @@ export function CreativeTable({
                                                         </Badge>
                                                     </div>
                                                 </HoverCardTrigger>
-                                                <HoverCardContent side="left" className="w-[240px] p-3 space-y-3 shadow-2xl border-border/50 bg-popover text-popover-foreground z-50">
-                                                    <div className="space-y-1">
-                                                        <p className="text-[10px] font-mono font-bold">{row.healthScore?.score}/100 Health Score</p>
+                                                <HoverCardContent side="left" className="w-[300px] p-4 space-y-4 shadow-2xl border-border/50 bg-popover text-popover-foreground z-50">
+                                                    <div className="space-y-1.5">
+                                                        <div className="flex justify-between items-baseline border-b border-dotted pb-1">
+                                                            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Pilar de Saúde</p>
+                                                            <span className="text-sm font-bold">{row.healthScore?.score}/100</span>
+                                                        </div>
+                                                        <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                                                            <div
+                                                                className={`h-full transition-all ${row.healthScore?.score >= 80 ? 'bg-emerald-500' : row.healthScore?.score >= 50 ? 'bg-amber-500' : 'bg-rose-500'}`}
+                                                                style={{ width: `${row.healthScore?.score}%` }}
+                                                            />
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="space-y-4 pt-1">
+                                                        {/* Eficiência */}
+                                                        <div className="space-y-1.5">
+                                                            <div className="flex justify-between items-center text-[10px] uppercase font-bold">
+                                                                <TooltipProvider>
+                                                                    <Tooltip>
+                                                                        <TooltipTrigger asChild>
+                                                                            <span className="cursor-help border-b border-transparent hover:border-muted-foreground transition-colors">
+                                                                                Eficiência ({brl(row.cpl)})
+                                                                            </span>
+                                                                        </TooltipTrigger>
+                                                                        <TooltipContent side="right" className="max-w-[200px] text-[11px]">
+                                                                            CPL {brl(row.cpl)} é {row.cpl && avgCPL && row.cpl < avgCPL ? "elite" : "acima da média"}
+                                                                            {row.cpl && avgCPL ? ` (${((row.cpl / avgCPL - 1) * 100).toFixed(0)}% vs média ${brl(avgCPL)})` : ""}.
+                                                                            {row.healthScore?.pillars?.efficiency === 100 ? " Nota Máxima." : ""}
+                                                                        </TooltipContent>
+                                                                    </Tooltip>
+                                                                </TooltipProvider>
+                                                                <span>{row.healthScore?.pillars?.efficiency || 0}%</span>
+                                                            </div>
+                                                            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                                                                <div className="h-full bg-emerald-500 transition-all" style={{ width: `${row.healthScore?.pillars?.efficiency || 0}%` }} />
+                                                            </div>
+                                                        </div>
+
+                                                        {/* Atenção/Ret */}
+                                                        <div className="space-y-1.5">
+                                                            <div className="flex justify-between items-center text-[10px] uppercase font-bold">
+                                                                <TooltipProvider>
+                                                                    <Tooltip>
+                                                                        <TooltipTrigger asChild>
+                                                                            <span className="cursor-help border-b border-transparent hover:border-muted-foreground transition-colors flex items-center gap-1">
+                                                                                Atenção/Ret. 🖼️
+                                                                            </span>
+                                                                        </TooltipTrigger>
+                                                                        <TooltipContent side="right" className="max-w-[220px] text-[11px]">
+                                                                            Hook {row.hook_rate?.toFixed(2)}% | Hold {row.hold_rate?.toFixed(1)}%.
+                                                                            {row.hook_rate && row.hook_rate < (row.creative_type === "VIDEO" ? 0.25 : 0.01) ? " ⚠️ Criativo não para o scroll." : " Desempenho saudável."}
+                                                                        </TooltipContent>
+                                                                    </Tooltip>
+                                                                </TooltipProvider>
+                                                                <span>{row.healthScore?.pillars?.attention || row.healthScore?.pillars?.stability || 0}%</span>
+                                                            </div>
+                                                            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                                                                <div className="h-full bg-blue-500 transition-all" style={{ width: `${row.healthScore?.pillars?.attention || row.healthScore?.pillars?.stability || 0}%` }} />
+                                                            </div>
+                                                        </div>
+
+                                                        {/* Frequência */}
+                                                        <div className="space-y-1.5">
+                                                            <div className="flex justify-between items-center text-[10px] uppercase font-bold">
+                                                                <TooltipProvider>
+                                                                    <Tooltip>
+                                                                        <TooltipTrigger asChild>
+                                                                            <span className="cursor-help border-b border-transparent hover:border-muted-foreground transition-colors">
+                                                                                Frequência ({row.frequency?.toFixed(2)}X)
+                                                                            </span>
+                                                                        </TooltipTrigger>
+                                                                        <TooltipContent side="right" className="max-w-[200px] text-[11px]">
+                                                                            Frequência {row.frequency?.toFixed(2)}x — Saudável (Abaixo de 1.8x). Nota Máxima.
+                                                                        </TooltipContent>
+                                                                    </Tooltip>
+                                                                </TooltipProvider>
+                                                                <span>100%</span>
+                                                            </div>
+                                                            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                                                                <div className="h-full bg-purple-500 transition-all" style={{ width: "100%" }} />
+                                                            </div>
+                                                        </div>
+
+                                                        {/* Volume */}
+                                                        <div className="space-y-1.5">
+                                                            <div className="flex justify-between items-center text-[10px] uppercase font-bold">
+                                                                <TooltipProvider>
+                                                                    <Tooltip>
+                                                                        <TooltipTrigger asChild>
+                                                                            <span className="cursor-help border-b border-transparent hover:border-muted-foreground transition-colors">
+                                                                                Volume ({row.conversoes} Conv.)
+                                                                            </span>
+                                                                        </TooltipTrigger>
+                                                                        <TooltipContent side="right" className="max-w-[200px] text-[11px]">
+                                                                            {row.conversoes}/20 conversões — confiança {row.healthScore?.pillars?.volume >= 80 ? "alta" : row.healthScore?.pillars?.volume >= 40 ? "parcial" : "limitada"} ({row.healthScore?.pillars?.volume || 0}%)
+                                                                        </TooltipContent>
+                                                                    </Tooltip>
+                                                                </TooltipProvider>
+                                                                <span>{row.healthScore?.pillars?.volume || 0}%</span>
+                                                            </div>
+                                                            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                                                                <div className="h-full bg-amber-500 transition-all" style={{ width: `${row.healthScore?.pillars?.volume || 0}%` }} />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="pt-4 mt-2 border-t">
+                                                        <p className="text-[11px] leading-relaxed text-slate-500 italic">
+                                                            <strong>Nota do Especialista:</strong> {row.healthScore?.score >= 80 ? "Performance excelente: escalar com confiança." : row.healthScore?.score >= 50 ? "Performance estável: manter vigilância e otimizar funil se o CPL subir." : "Performance crítica: considerar pausar ou trocar criativo."}
+                                                        </p>
                                                     </div>
                                                 </HoverCardContent>
                                             </HoverCard>

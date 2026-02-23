@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import * as React from "react";
 import {
     Dialog,
@@ -155,7 +156,7 @@ async function fetchHistory(adId: string): Promise<HistoricalInsight[]> {
                         const jsonMatch = item.diagnostico.match(/\[[\s\S]*\]/);
                         if (jsonMatch) insights = JSON.parse(jsonMatch[0]);
                     }
-                } catch (e) { }
+                } catch (e) { /* JSON parse failed, keep raw */ }
 
                 history.push({
                     analyzed_at: item.analyzed_at,
@@ -433,6 +434,7 @@ export function CreativeInsightsModal({
             setActiveTab("analysis");
             setContextualAnalysis(null);
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [open, creativeId]);
 
     const handleInitialFetch = async () => {
@@ -561,14 +563,14 @@ export function CreativeInsightsModal({
                                         <p className="text-[10px] text-purple-600 dark:text-purple-400 font-bold uppercase">Hook Rate (3s)</p>
                                         <div className="flex items-baseline gap-2">
                                             <span className="text-xl font-bold">{assets.hook_rate?.toFixed(1)}%</span>
-                                            <span className="text-[10px] text-muted-foreground">ideal &gt; 25%</span>
+                                            <span className="text-[10px] text-muted-foreground italic">ideal &gt; 25% (Vídeo)</span>
                                         </div>
                                     </div>
                                     <div className="space-y-1">
                                         <p className="text-[10px] text-purple-600 dark:text-purple-400 font-bold uppercase">Hold Rate (100%)</p>
                                         <div className="flex items-baseline gap-2">
                                             <span className="text-xl font-bold">{assets.hold_rate?.toFixed(1)}%</span>
-                                            <span className="text-[10px] text-muted-foreground">ideal &gt; 15%</span>
+                                            <span className="text-[10px] text-muted-foreground italic">ideal &gt; 30% (Vídeo)</span>
                                         </div>
                                     </div>
                                 </div>

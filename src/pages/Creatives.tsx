@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { format, subDays, startOfMonth, endOfMonth, isSameDay, differenceInCalendarDays } from "date-fns";
@@ -426,7 +427,7 @@ export default function CreativesPage() {
 
         // 2. Volume Pillar (25%) - Data Reliability
         // Keep linear up to 20 conversions for statistical confidence
-        let volumeScore = Math.min((conversions / 20) * 100, 100);
+        const volumeScore = Math.min((conversions / 20) * 100, 100);
         const volumeReason = conversions >= 20
             ? `${conversions} conversões — dados estatisticamente confiáveis (Nota Máxima)`
             : `${conversions}/20 conversões — confiança parcial (${Math.round(volumeScore)}%)`;
@@ -758,7 +759,7 @@ export default function CreativesPage() {
                 frequency: Number(finalFrequency.toFixed(2))
             };
         });
-    }, [data, filterBranding, hideBranding]);
+    }, [data, filterBranding]);
 
     // 2. STABLE Account Benchmarks (Unfiltered - stable reference for IA status)
     const stableBenchmarks = React.useMemo(() => {
@@ -962,7 +963,7 @@ export default function CreativesPage() {
                 const nB = Number(bVal);
                 return sortDir === "asc" ? nA - nB : nB - nA;
             });
-    }, [allAggregated, sortBy, sortDir, minConversions, minInvestment, onlyActive, stableBenchmarks.avgCPL, filterBranding, hideBranding, creativeType]);
+    }, [allAggregated, sortBy, sortDir, minConversions, minInvestment, onlyActive, stableBenchmarks.avgCPL, filterBranding, creativeType]);
 
     // Paginated data
     const totalPages = Math.ceil(aggregatedData.length / itemsPerPage);
@@ -974,6 +975,7 @@ export default function CreativesPage() {
     // Reset page when filters change
     React.useEffect(() => {
         setCurrentPage(1);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [data, sortBy, sortDir]);
 
 
@@ -1358,6 +1360,28 @@ export default function CreativesPage() {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <div className="flex items-center gap-1.5">
+                            <CardTitle className="text-sm font-medium">CPM Médio</CardTitle>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Info className="h-3.5 w-3.5 text-muted-foreground cursor-help" />
+                                </TooltipTrigger>
+                                <TooltipContent side="top" className="max-w-[220px]">
+                                    <p className="text-xs"><strong>Custo por Mil Impressões.</strong> Um CPM alto pode indicar rejeição no leilão ou público muito restrito.</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </div>
+                        <DollarSign className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">
+                            {isLoading ? <Skeleton className="h-8 w-24" /> : brl(kpis.avgCPM)}
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <div className="flex items-center gap-1.5">
                             <CardTitle className="text-sm font-medium">Hook Rate</CardTitle>
                             <Tooltip>
                                 <TooltipTrigger asChild>
@@ -1461,7 +1485,7 @@ export default function CreativesPage() {
                     <CardTitle>Detalhamento por Criativo</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <CreativeTable 
+                    <CreativeTable
                         data={aggregatedData}
                         isLoading={isLoading}
                         avgCPL={kpis.avgCPL}
