@@ -254,7 +254,26 @@ export function CreativeTable({
                             <TableHead className="w-[120px] p-2 text-center text-[13px]">Histórico CPL</TableHead>
 
                             <TableHead className="text-center w-[120px] cursor-pointer p-2" onClick={() => onSort("status")}>
-                                <span className="flex items-center justify-center text-[13px]">Saúde Senior {getSortIcon("status")}</span>
+                                <div className="flex items-center justify-center gap-1">
+                                    <span className="text-[13px]">Saúde Senior {getSortIcon("status")}</span>
+                                    <TooltipProvider>
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <Info className="h-3 w-3 text-muted-foreground cursor-help shrink-0" onClick={e => e.stopPropagation()} />
+                                            </TooltipTrigger>
+                                            <TooltipContent side="bottom" className="max-w-[240px] text-left p-3 space-y-2">
+                                                <p className="font-bold text-[11px]">Algoritmo de Decisão Senior:</p>
+                                                <p className="text-[10px] text-muted-foreground">Score 0-100 ponderado por:</p>
+                                                <ul className="space-y-1.5 text-[10px]">
+                                                    <li><strong>Eficiência (35%):</strong> CPL vs Meta da Conta</li>
+                                                    <li><strong>Momentum (30%):</strong> Slope da tendência (CPL subindo/caindo)</li>
+                                                    <li><strong>Confiança (20%):</strong> Correlação R² ajustada por MAE</li>
+                                                    <li><strong>Volume (15%):</strong> Amostragem de conversões</li>
+                                                </ul>
+                                            </TooltipContent>
+                                        </Tooltip>
+                                    </TooltipProvider>
+                                </div>
                             </TableHead>
 
                             <TableHead className="w-[60px] text-center p-2 text-[13px]" onClick={() => onSort("effective_status")}>Status</TableHead>
