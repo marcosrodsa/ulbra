@@ -742,15 +742,12 @@ export default function BudgetPage() {
 
       </section>
 
-      <section aria-label="Visão Estratégica" className="grid gap-4 grid-cols-1 lg:grid-cols-4">
+      <section aria-label="Visão Estratégica" className="grid gap-4 grid-cols-1 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <WeeklyComparisonChart data={budgetDataQuery.data?.weeklyRows ?? []} />
         </div>
         <div>
-          <FunnelStrategyChart data={budgetDataQuery.data?.investmentMatrix ?? []} />
-        </div>
-        <div>
-          <PlatformDonutChart data={budgetDataQuery.data?.investmentMatrix ?? []} />
+          <FunnelStrategyChart data={hybridRowsClean} />
         </div>
       </section>
 

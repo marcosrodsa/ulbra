@@ -7,7 +7,11 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  Legend
 } from "recharts";
 
 function ChartTooltip({ active, payload, label }: any) {
@@ -122,68 +126,114 @@ function WeeklyComparisonChart({ data }: { data: any[] }) {
   );
 }
 
+const STRATEGY_COLORS: Record<string, string> = {
+  "Branding (Awareness)": "#8b5cf6",
+  "Tráfego (Consideração)": "#3b82f6",
+  "Conversão (Captura)": "#10b981",
+};
+
 function FunnelStrategyChart({ data }: { data: any[] }) {
-  // Agregar por Funnel Stage
+  // Agregar por Funnel Stage com as mesmas regras combinadas do componente de Tabela
   const strategyData = React.useMemo(() => {
     const agg: Record<string, number> = {
-      "Awareness (Branding)": 0,
-      "Consideration (Tráfego)": 0,
-      "Conversion (Captura)": 0,
+      "Branding (Awareness)": 0,
+      "Tráfego (Consideração)": 0,
+      "Conversão (Captura)": 0,
     };
 
-    data.forEach(d => {
-      // Tentar inferir estratégia pelo nome da unidade ou curso se não tiver campo explicito
-      const name = (d.unit || "").toLowerCase();
-      let stage = "Conversion (Captura)"; // Default para Ulbra Performance
+    let totalSpend = 0;
 
-      if (name.includes("branding") || name.includes("institucional") || name.includes("video")) {
-        stage = "Awareness (Branding)";
-      } else if (name.includes("trafego") || name.includes("visitas")) {
-        stage = "Consideration (Tráfego)";
+    data.forEach(d => {
+      // Regra de categorização idêntica à InvestmentTreeTable (`onViewWeekly`)
+      const u = (d.unidade || d.unit || "").toLowerCase();
+      const f = (d.funnel_stage || "").toLowerCase();
+      const c = (d.curso || d.course || "").toLowerCase();
+
+      const isBranding = f.includes("brand") || u.includes("branding") || u.includes("institucional") || u.includes("video") || c.includes("brand");
+      const isTraffic = f.includes("consid") || u.includes("trafego") || u.includes("visitas") || c.includes("trafego");
+
+      let stage = "Conversão (Captura)"; // Default para Ulbra Performance
+      if (isBranding) {
+        stage = "Branding (Awareness)";
+      } else if (isTraffic) {
+        stage = "Tráfego (Consideração)";
       }
 
-      if (agg[stage] !== undefined) {
-        agg[stage] += d.spend;
+      const spend = Number(d.gasto_real ?? d.spend ?? 0);
+      if (spend > 0) {
+        agg[stage] += spend;
+        totalSpend += spend;
       }
     });
 
-    return Object.entries(agg).map(([name, value]) => ({ name, value })).filter(d => d.value > 0);
+    return Object.entries(agg)
+      .map(([name, value]) => ({
+        name,
+        value,
+        percent: totalSpend > 0 ? value / totalSpend : 0
+      }))
+      .filter(d => d.value > 0);
   }, [data]);
 
+  const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent, index }: any) => {
+    const RADIAN = Math.PI / 180;
+    // Posição no meio do donut radialmente
+    const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+    const x = cx + radius * Math.cos(-midAngle * RADIAN);
+    const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+    if (percent < 0.05) return null; // Não exibe o rótulo se for muito pequeno
+
+    return (
+      <text x={x} y={y} fill="white" textAnchor="middle" dominantBaseline="central" fontSize={11} fontWeight="bold">
+        {`${(percent * 100).toFixed(0)}%`}
+      </text>
+    );
+  };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Investimento por Estratégia</CardTitle>
-        <CardDescription>Divisão do budget por etapa do funil.</CardDescription>
+    <Card className="h-full flex flex-col">
+      <CardHeader className="pb-2">
+        <CardTitle>Investimento Estratégico</CardTitle>
+        <CardDescription>O "Gasto Realizado" nas etapas de funil.</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1">
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart
-              layout="vertical"
-              data={strategyData}
-              margin={{ top: 5, right: 30, left: 40, bottom: 5 }}
-            >
-              <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
-              <XAxis type="number" hide />
-              <YAxis
-                dataKey="name"
-                type="category"
-                width={100}
-                fontSize={10}
-                tickFormatter={(val) => val.split(" ")[0]} // Show only first word
-              />
+            <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
+              <Pie
+                data={strategyData}
+                cx="50%"
+                cy="45%"
+                innerRadius={60}
+                outerRadius={90}
+                paddingAngle={2}
+                dataKey="value"
+                nameKey="name"
+                labelLine={false}
+                label={renderCustomizedLabel}
+              >
+                {strategyData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={STRATEGY_COLORS[entry.name] || "#000"} />
+                ))}
+              </Pie>
               <Tooltip
-                cursor={{ fill: 'transparent' }}
                 content={({ active, payload }) => {
                   if (active && payload && payload.length) {
                     const d = payload[0].payload;
                     return (
                       <div className="rounded border bg-background p-2 text-xs shadow-sm">
-                        <span className="font-bold">{d.name}</span>
-                        <div className="mt-1">
-                          R$ {d.value.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                        <span className="font-bold flex items-center gap-1">
+                          <div className="w-2 h-2 rounded-full" style={{ background: payload[0].color }} />
+                          {d.name}
+                        </span>
+                        <div className="mt-1 flex justify-between gap-4">
+                          <span className="text-muted-foreground">Investido:</span>
+                          <span className="font-medium">R$ {d.value.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</span>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                          <span className="text-muted-foreground">Fatia:</span>
+                          <span className="font-medium">{(d.percent * 100).toFixed(1)}%</span>
                         </div>
                       </div>
                     )
@@ -191,8 +241,13 @@ function FunnelStrategyChart({ data }: { data: any[] }) {
                   return null;
                 }}
               />
-              <Bar dataKey="value" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} barSize={20} background={{ fill: 'hsl(var(--muted)/0.2)' }} />
-            </BarChart>
+              <Legend
+                verticalAlign="bottom"
+                height={20}
+                iconType="circle"
+                wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }}
+              />
+            </PieChart>
           </ResponsiveContainer>
         </div>
       </CardContent>
