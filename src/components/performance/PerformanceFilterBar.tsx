@@ -166,7 +166,7 @@ export function PerformanceFilterBar() {
     });
 
     return (
-        <Card className="border-none shadow-sm bg-card/50 backdrop-blur-sm sticky top-0 z-10 mb-6">
+        <Card className="border-b rounded-none shadow-sm bg-background sticky top-0 z-40 mb-6">
             <CardContent className="p-4">
                 <div className="flex flex-col gap-4">
 
