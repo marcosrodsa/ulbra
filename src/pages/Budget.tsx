@@ -80,38 +80,22 @@ export default function BudgetPage() {
   });
 
   // Use a unique key for the query to ensure refetch when filters/month change
-  const queryKey = ["budget-data", filters.month?.toISOString(), effectiveStart.toISOString(), effectiveEnd.toISOString(), filters.platform];
+  const queryKey = ["budgetData", filters.dateRange, filters.businessUnit, filters.course, filters.platform, filters.week];
 
   // Fetch Data
   const budgetDataQuery = useQuery({
     queryKey,
     queryFn: async () => {
-      if (!client) return { weeklyRows: [], dailyRows: [], performanceLeads: 0, performanceSpend: 0, plannedTotal: 0, spendTotal: 0 };
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      if (!client) return { weeklyRows: [], dailyRows: [], performanceLeads: 0, performanceSpend: 0, plannedTotal: 0, spendTotal: 0 } as any;
 
       // 1. Fetch Weekly Budget (metas)
 
-      // HYBRID DATE FIX: 
-      // Detect if Date is "shifted" (UTC Midnight represented in Local Time, e.g. 21:00) 
-      // or "normal" (Local Midnight/End of Day, e.g. 00:00).
-      const getSafeDateString = (d: Date) => {
-        const h = d.getHours();
-        // If hour is 18-22 (6PM-10PM), it's likely a UTC date shifted back by timezone (e.g. UTC-3).
-        // In this case, we want the UTC date components.
-        if (h >= 18 && h <= 22) {
-          return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
-        }
-        // Otherwise (00:00, 23:59, etc.), use Local components.
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      };
+      const startStr = format(effectiveStart, "yyyy-MM-dd");
+      const endStr = format(effectiveEnd, "yyyy-MM-dd");
 
-      const startStr = getSafeDateString(effectiveStart);
-      const endStr = getSafeDateString(effectiveEnd);
-
-      // For Weekly Budget, we need to capture the START of the week that contains our start date.
-      // If user selects "Feb 10" (Tuesday), the weekly row might be "Feb 8" (Sunday) or "Feb 9" (Monday).
-      // We'll go back to the start of the week to ensure we pick it up.
       const weeklyStart = startOfWeek(effectiveStart, { weekStartsOn: 0 }); // Sunday start to be safe
-      const weeklyStartStr = getSafeDateString(weeklyStart);
+      const weeklyStartStr = format(weeklyStart, "yyyy-MM-dd");
 
       // A) Buscar dados SEMANAIS (Budget + Realizado Agregado) - Fonte principal do Planejamento
       let weeklyQuery = client
@@ -137,7 +121,7 @@ export default function BudgetPage() {
       // B) Buscar dados DIÁRIOS (Spend real dia a dia) - Fonte para o gráfico de Pacing
       let dailyQuery = client
         .from("vw_performance_diaria2")
-        .select("data_referencia, unidade, curso, platform, investimento, leads")
+        .select("*")
         .gte("data_referencia", startStr)
         .lte("data_referencia", endStr);
 
@@ -339,21 +323,24 @@ export default function BudgetPage() {
     const rowMap = new Map<string, Record<string, any>>();
 
     const normalizeUnit = (u: unknown) => {
-      const lower = String(u || "").toLowerCase();
-      if (lower.includes("canoas")) return "ulbra canoas";
-      if (lower.includes("gravataí")) return "ulbra gravataí";
-      if (lower.includes("itumbiara")) return "ulbra itumbiara";
-      if (lower.includes("palmas")) return "ulbra palmas";
-      if (lower.includes("santarem") || lower.includes("santarém")) return "ulbra santarém";
-      if (lower.includes("torres")) return "ulbra torres";
-      if (lower.includes("manaus")) return "ulbra manaus";
-      if (lower.includes("santa maria")) return "ulbra santa maria";
-      if (lower.includes("guaiba") || lower.includes("guaíba")) return "ulbra guaíba";
-      if (lower.includes("são jerônimo")) return "ulbra são jerônimo";
-      if (lower.includes("carazinho")) return "ulbra carazinho";
-      if (lower.includes("ead") || lower.includes("ulbra pop") || lower.includes("pop")) return "ulbra ead";
-      if (lower.includes("branding") || lower.includes("institucional")) return "branding";
-      return lower;
+      const lower = String(u || "").toLowerCase().trim();
+      if (lower.includes("canoas")) return "Ulbra Canoas";
+      if (lower.includes("gravataí") || lower.includes("gravatai")) return "Ulbra Gravataí";
+      if (lower.includes("itumbiara")) return "Ulbra Itumbiara";
+      if (lower.includes("palmas")) return "Ulbra Palmas";
+      if (lower.includes("santarem") || lower.includes("santarém")) return "Ulbra Santarém";
+      if (lower.includes("torres")) return "Ulbra Torres";
+      if (lower.includes("manaus")) return "Ulbra Manaus";
+      if (lower.includes("santa maria")) return "Ulbra Santa Maria";
+      if (lower.includes("guaiba") || lower.includes("guaíba")) return "Ulbra Guaíba";
+      if (lower.includes("são jerônimo") || lower.includes("sao jeronimo")) return "Ulbra São Jerônimo";
+      if (lower.includes("carazinho")) return "Ulbra Carazinho";
+      if (lower.includes("porto alegre")) return "Ulbra Porto Alegre";
+      if (lower.includes("ead") || lower.includes("ulbra pop") || lower.includes("pop")) return "Ulbra EAD";
+      if (lower.includes("branding") || lower.includes("institucional")) return "Branding";
+
+      // Default: Capitalize first letter of each word
+      return lower.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
     };
 
     // Pass 1: Budget from WeeklyRows
@@ -399,15 +386,15 @@ export default function BudgetPage() {
         rowMap.set(key, {
           data_inicio_semana: weekStart,
           semana_label: format(new Date(weekStart), "dd MMM"),
-          unidade: r.unidade, // keep original casing or normalized?
-          plataforma: r.plataforma || r.platform, // Ensure mapping valid
-          curso: r.curso,
+          unidade: u, // USE NORMALIZED UNIT
+          plataforma: r.plataforma || r.platform,
+          curso: c, // USE NORMALIZED COURSE
           orcamento_semanal: 0,
           gasto_real: 0,
           diferenca: 0,
           leads: 0,
           percentual_consumido: 0,
-          funnel_stage: null,
+          funnel_stage: r.funnel_stage, // PASS FUNNEL STAGE
           location: null
         });
       }

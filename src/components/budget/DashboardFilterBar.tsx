@@ -88,8 +88,8 @@ async function fetchBusinessUnits(client: SupabaseClient, from: Date, to: Date) 
 
     if (error) throw error;
 
-    const unique = Array.from(new Set((data ?? []).map((r: any) => r?.unidade).filter(Boolean)));
-    unique.sort((a, b) => String(a).localeCompare(String(b)));
+    const unique = Array.from(new Set((data ?? []).map((r: any) => String(r?.unidade || "").trim()).filter(Boolean)));
+    unique.sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
     return unique as string[];
 }
 
@@ -107,8 +107,8 @@ async function fetchCourses(client: SupabaseClient, from: Date, to: Date, busine
 
     if (error) throw error;
 
-    const unique = Array.from(new Set((data ?? []).map((r: any) => r?.curso).filter(Boolean)));
-    unique.sort((a, b) => String(a).localeCompare(String(b)));
+    const unique = Array.from(new Set((data ?? []).map((r: any) => String(r?.curso || "").trim()).filter(Boolean)));
+    unique.sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
     return unique as string[];
 }
 
@@ -124,8 +124,8 @@ async function fetchPlatforms(client: SupabaseClient, from: Date, to: Date) {
 
     if (error) throw error;
 
-    const unique = Array.from(new Set((data ?? []).map((r: any) => r?.platform).filter(Boolean)));
-    unique.sort((a, b) => String(a).localeCompare(String(b)));
+    const unique = Array.from(new Set((data ?? []).map((r: any) => String(r?.platform || "").trim()).filter(Boolean)));
+    unique.sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
     return unique as string[];
 }
 

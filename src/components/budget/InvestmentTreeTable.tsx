@@ -51,10 +51,11 @@ export interface TreeNode {
         isEad?: boolean;
         isBranding?: boolean;
     };
+    aggressiveness?: number;
     // Expanded state is controlled by component
 }
 
-function safeNumber(v: any) {
+function safeNumber(v: unknown) {
     if (typeof v === "number") return v;
     const n = Number(v);
     return isNaN(n) ? 0 : n;
@@ -106,11 +107,11 @@ export function InvestmentTreeTable({ data, onViewWeekly, monthDate, dateRange }
             const location = row.location || "Sem localização";
 
             // Classification Logic
-            let isEad = unit.includes("ead") || course.includes("ead") || unit === "1. ead" || unit.startsWith("ead ") || unit.includes("ulbra pop");
-            let isBranding = funnel === "branding" || funnel === "brand" || unit.includes("branding") || unit.includes("institucional");
-            // Se conflitar (ex: EAD Branding), prioridade EAD? Plano diz: 
-            // - EAD: unit/course contains EAD.
-            // - Branding: funnel = branding (se não for EAD).
+            const isEad = unit.includes("ead") || course.includes("ead") || unit === "1. ead" || unit.startsWith("ead ") || unit.includes("ulbra pop") || unit.includes("pop");
+            const isBranding = funnel === "branding" || funnel === "brand" || unit.includes("branding") || unit.includes("institucional") || course.includes("branding") || course.includes("institucional");
+
+            // Medicina Check (Both unit and course)
+            const isMedicinaOnly = (course.includes("medicina") && !course.includes("bio")) || (unit.includes("medicina") && !unit.includes("bio"));
 
             if (isEad) {
                 // Grupo 1: EAD -> Agrupar por Platform
@@ -119,23 +120,31 @@ export function InvestmentTreeTable({ data, onViewWeekly, monthDate, dateRange }
                 eadGroup.leads += leads;
                 eadGroup.filters = { isEad: true };
 
-                if (!eadPlatforms.has(platform)) {
-                    eadPlatforms.set(platform, {
-                        id: `ead-${platform}`,
-                        label: platform,
-                        level: 1,
-                        budget: 0,
-                        spend: 0,
-                        leads: 0,
-                        children: [],
-                        isLeaf: true,
-                        filters: { isEad: true, platform }
-                    });
+                const platformKey = platform.toLowerCase().trim();
+                const isOutras = platformKey === "outras" || platformKey === "outros" || platformKey === "";
+
+                // If platform is "Outras" and HAS NO SPEND, don't create a node, just add to group total
+                if (isOutras && spend === 0) {
+                    // Already added to group total above
+                } else {
+                    if (!eadPlatforms.has(platformKey)) {
+                        eadPlatforms.set(platformKey, {
+                            id: `ead-${platformKey}`,
+                            label: isOutras ? "Outras" : platform.toUpperCase(),
+                            level: 1,
+                            budget: 0,
+                            spend: 0,
+                            leads: 0,
+                            children: [],
+                            isLeaf: true,
+                            filters: { isEad: true, platform }
+                        });
+                    }
+                    const pNode = eadPlatforms.get(platformKey)!;
+                    pNode.budget += budget;
+                    pNode.spend += spend;
+                    pNode.leads += leads;
                 }
-                const pNode = eadPlatforms.get(platform)!;
-                pNode.budget += budget;
-                pNode.spend += spend;
-                pNode.leads += leads;
 
             } else if (isBranding) {
                 // Grupo 2: Branding -> Agrupar por Platform
@@ -144,23 +153,30 @@ export function InvestmentTreeTable({ data, onViewWeekly, monthDate, dateRange }
                 brandingGroup.leads += leads;
                 brandingGroup.filters = { isBranding: true, funnel: "branding" };
 
-                if (!brandingPlatforms.has(platform)) {
-                    brandingPlatforms.set(platform, {
-                        id: `brand-${platform}`,
-                        label: platform,
-                        level: 1,
-                        budget: 0,
-                        spend: 0,
-                        leads: 0,
-                        children: [],
-                        isLeaf: true,
-                        filters: { isBranding: true, funnel: "branding", platform }
-                    });
+                const platformKey = platform.toLowerCase().trim();
+                const isOutras = platformKey === "outras" || platformKey === "outros" || platformKey === "";
+
+                if (isOutras && spend === 0 && budget > 0) {
+                    // Budget is already in group total. Skip leaf to avoid "split".
+                } else {
+                    if (!brandingPlatforms.has(platformKey)) {
+                        brandingPlatforms.set(platformKey, {
+                            id: `brand-${platformKey}`,
+                            label: isOutras ? "Outras" : platform.toUpperCase(),
+                            level: 1,
+                            budget: 0,
+                            spend: 0,
+                            leads: 0,
+                            children: [],
+                            isLeaf: true,
+                            filters: { isBranding: true, funnel: "branding", platform }
+                        });
+                    }
+                    const pNode = brandingPlatforms.get(platformKey)!;
+                    pNode.budget += budget;
+                    pNode.spend += spend;
+                    pNode.leads += leads;
                 }
-                const pNode = brandingPlatforms.get(platform)!;
-                pNode.budget += budget;
-                pNode.spend += spend;
-                pNode.leads += leads;
 
             } else {
                 // Grupo 3: Conversão
@@ -169,10 +185,6 @@ export function InvestmentTreeTable({ data, onViewWeekly, monthDate, dateRange }
                 conversionGroup.leads += leads;
                 conversionGroup.filters = { funnel: "conversion" }; // Generic conversion filter
 
-                // Check if it's specifically "Medicina" (not Biomedicina)
-                const isMedicinaOnly = course.toLowerCase() === "medicina" ||
-                    (course.toLowerCase().includes("medicina") && !course.toLowerCase().includes("bio"));
-
                 if (isMedicinaOnly) {
                     // 3.1 Medicina -> Agrupar por Platform
                     medSubGroup.budget += budget;
@@ -180,23 +192,30 @@ export function InvestmentTreeTable({ data, onViewWeekly, monthDate, dateRange }
                     medSubGroup.leads += leads;
                     medSubGroup.filters = { course: "medicina" };
 
-                    if (!medPlatforms.has(platform)) {
-                        medPlatforms.set(platform, {
-                            id: `med-${platform}`,
-                            label: platform,
-                            level: 2,
-                            budget: 0,
-                            spend: 0,
-                            leads: 0,
-                            children: [],
-                            isLeaf: true,
-                            filters: { course: "medicina", platform }
-                        });
+                    const platformKey = platform.toLowerCase().trim();
+                    const isOutras = platformKey === "outras" || platformKey === "outros" || platformKey === "";
+
+                    if (isOutras && spend === 0 && budget > 0) {
+                        // Skip
+                    } else {
+                        if (!medPlatforms.has(platformKey)) {
+                            medPlatforms.set(platformKey, {
+                                id: `med-${platformKey}`,
+                                label: isOutras ? "Outras" : platform.toUpperCase(),
+                                level: 2,
+                                budget: 0,
+                                spend: 0,
+                                leads: 0,
+                                children: [],
+                                isLeaf: true,
+                                filters: { course: "medicina", platform }
+                            });
+                        }
+                        const pNode = medPlatforms.get(platformKey)!;
+                        pNode.budget += budget;
+                        pNode.spend += spend;
+                        pNode.leads += leads;
                     }
-                    const pNode = medPlatforms.get(platform)!;
-                    pNode.budget += budget;
-                    pNode.spend += spend;
-                    pNode.leads += leads;
 
                 } else {
                     // 3.2 Cursos -> Agrupar por Unidade -> Curso -> Plataforma
@@ -206,9 +225,11 @@ export function InvestmentTreeTable({ data, onViewWeekly, monthDate, dateRange }
                     coursesSubGroup.filters = { funnel: "conversion", isEad: false };
 
                     const unitLabel = row.unidade || "Sem Unidade";
-                    if (!unitMap.has(unitLabel)) {
-                        unitMap.set(unitLabel, {
-                            id: `unit-${unitLabel}`,
+                    const unitKey = unitLabel.toLowerCase().trim();
+
+                    if (!unitMap.has(unitKey)) {
+                        unitMap.set(unitKey, {
+                            id: `unit-${unitKey}`,
                             label: unitLabel,
                             level: 2,
                             budget: 0,
@@ -219,10 +240,15 @@ export function InvestmentTreeTable({ data, onViewWeekly, monthDate, dateRange }
                             filters: { unit: unitLabel, funnel: "conversion", isEad: false }
                         });
                     }
-                    const uNode = unitMap.get(unitLabel)!;
+                    const uNode = unitMap.get(unitKey)!;
                     uNode.budget += budget;
                     uNode.spend += spend;
                     uNode.leads += leads;
+
+                    // Se o label atual for "todo minusculo" e o novo tiver maiuscula, prefira o novo
+                    if (uNode.label === uNode.label.toLowerCase() && unitLabel !== unitLabel.toLowerCase()) {
+                        uNode.label = unitLabel;
+                    }
 
                     // Nível Curso dentro da Unidade
                     let courseLabel = row.curso || "Geral";
@@ -248,24 +274,32 @@ export function InvestmentTreeTable({ data, onViewWeekly, monthDate, dateRange }
                     courseNode.leads += leads;
 
                     // Nível Plataforma dentro do Curso
-                    let platNode = courseNode.children.find(p => p.label === platform);
-                    if (!platNode) {
-                        platNode = {
-                            id: `unit-${unitLabel}-${courseLabel}-${platform}`,
-                            label: platform,
-                            level: 4,
-                            budget: 0,
-                            spend: 0,
-                            leads: 0,
-                            children: [],
-                            isLeaf: true,
-                            filters: { unit: unitLabel, course: courseLabel, platform, funnel: "conversion", isEad: false }
-                        };
-                        courseNode.children.push(platNode);
+                    const platformKey = platform.toLowerCase().trim();
+                    const isOutras = platformKey === "outras" || platformKey === "outros" || platformKey === "";
+
+                    if (isOutras && spend === 0 && budget > 0) {
+                        // Skip leaf, budget stays at course level
+                    } else {
+                        let platNode = courseNode.children.find(p => p.id.endsWith(`-${platformKey}`));
+                        if (!platNode) {
+                            platNode = {
+                                id: `unit-${unitKey}-${courseLabel}-${platformKey}`,
+                                label: isOutras ? "Outras" : platform.toUpperCase(),
+                                level: 4,
+                                budget: 0,
+                                spend: 0,
+                                aggressiveness: 0,
+                                leads: 0,
+                                children: [],
+                                isLeaf: true,
+                                filters: { unit: unitLabel, course: courseLabel, platform, funnel: "conversion", isEad: false }
+                            } as TreeNode;
+                            courseNode.children.push(platNode);
+                        }
+                        platNode.budget += budget;
+                        platNode.spend += spend;
+                        platNode.leads += leads;
                     }
-                    platNode.budget += budget;
-                    platNode.spend += spend;
-                    platNode.leads += leads;
                 }
             }
         });

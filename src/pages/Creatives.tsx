@@ -660,17 +660,20 @@ export default function CreativesPage() {
     // Unique filter options
     const unidades = React.useMemo(() => {
         if (!data) return [];
-        return [...new Set(data.map((r) => r.unidade).filter(Boolean))];
+        const unique = [...new Set(data.map((r) => r.unidade).filter(Boolean))];
+        return unique.sort((a, b) => String(a).localeCompare(String(b), 'pt-BR', { sensitivity: 'base' }));
     }, [data]);
 
     const cursos = React.useMemo(() => {
         if (!data) return [];
-        return [...new Set(data.map((r) => r.curso).filter(Boolean))];
+        const unique = [...new Set(data.map((r) => r.curso).filter(Boolean))];
+        return unique.sort((a, b) => String(a).localeCompare(String(b), 'pt-BR', { sensitivity: 'base' }));
     }, [data]);
 
     const formatOptions = React.useMemo(() => {
         if (!data) return [];
-        return [...new Set(data.map((r) => r.creative_type).filter(Boolean))];
+        const unique = [...new Set(data.map((r) => r.creative_type).filter(Boolean))];
+        return unique.sort((a, b) => String(a).localeCompare(String(b), 'pt-BR', { sensitivity: 'base' }));
     }, [data]);
 
 
