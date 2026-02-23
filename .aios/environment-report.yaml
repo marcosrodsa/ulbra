@@ -1,0 +1,43 @@
+environment:
+  os: Windows
+  architecture: 64-bit
+  package_managers:
+    - winget
+    - chocolatey
+    - scoop
+tools:
+  essential:
+    git:
+      status: installed
+      version: 2.53.0.windows.1
+    gh:
+      status: installed
+      version: 2.87.2
+      authenticated: true
+      user: marcosrodsa
+    node:
+      status: installed
+      version: v20.10.0 # From previous audit
+    npm:
+      status: installed
+      version: 10.2.3 # From previous audit
+  infrastructure:
+    supabase:
+      status: installed
+    railway:
+      status: not_installed
+    docker:
+      status: not_installed
+  quality:
+    wsl:
+      status: installed
+    coderabbit:
+      status: check_wsl
+repository:
+  initialized: true
+  provider: github
+  url: https://github.com/marcosrodsa/ulbra
+  visibility: private
+  branch: main
+status: bootstrapped
+date: 2026-02-22T20:30:00-03:00

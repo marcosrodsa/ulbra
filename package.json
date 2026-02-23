@@ -15,7 +15,13 @@
     "sync:ide": "node aios-core/.aios-core/infrastructure/scripts/ide-sync/index.js sync",
     "sync:ide:antigravity": "node aios-core/.aios-core/infrastructure/scripts/ide-sync/index.js sync --ide antigravity",
     "sync:ide:check": "node aios-core/.aios-core/infrastructure/scripts/ide-sync/index.js validate --strict",
-    "validate:parity": "node aios-core/.aios-core/infrastructure/scripts/validate-parity.js"
+    "validate:parity": "node aios-core/.aios-core/infrastructure/scripts/validate-parity.js",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx}": [
+      "eslint --fix"
+    ]
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -88,7 +94,9 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^15.15.0",
+    "husky": "^9.1.7",
     "jsdom": "^20.0.3",
+    "lint-staged": "^16.2.7",
     "lovable-tagger": "^1.1.13",
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.17",

@@ -1,0 +1,26 @@
+engine_state:
+  workflow_id: brownfield-discovery
+  workflow_name: Brownfield Discovery - Complete Technical Debt Assessment
+  instance_id: brownfield-discovery-engine-1
+  target_context: core
+  squad_name: null
+  mode: engine
+  started_at: '2026-02-22T21:08:30-03:00'
+  status: completed
+  current_step_index: 10
+  current_phase: 'Planning: Stories'
+  step_outputs:
+    system_documentation: docs/architecture/system-architecture.md
+    database_documentation: 
+      - supabase/docs/SCHEMA.md
+      - supabase/docs/DB-AUDIT.md
+    frontend_documentation: docs/frontend/frontend-spec.md
+    initial_consolidation: docs/prd/technical-debt-DRAFT.md
+    database_specialist_review: docs/reviews/db-specialist-review.md
+    ux_specialist_review: docs/reviews/ux-specialist-review.md
+    qa_general_review: docs/reviews/qa-review.md
+    final_assessment: docs/prd/technical-debt-assessment.md
+    executive_awareness_report: docs/reports/TECHNICAL-DEBT-REPORT.md
+    epic_creation: docs/stories/epic-technical-debt.md
+  decisions: []
+  retries: {}

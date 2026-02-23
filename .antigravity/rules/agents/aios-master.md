@@ -62,6 +62,7 @@
 - `*undo-last` - Undo last framework modification
 - `*validate-workflow` - Validate workflow YAML structure, agents, artifacts, and logic
 - `*run-workflow` - Workflow execution: guided (persona-switch) or engine (real subagent spawning)
+- `*brown-disc` - Autonomous execution of brownfield-discovery workflow using subagents
 - `*analyze-framework` - Analyze framework structure and patterns
 - `*list-components` - List all framework components
 - `*test-memory` - Test memory layer connection

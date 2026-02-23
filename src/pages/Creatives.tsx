@@ -15,11 +15,13 @@ import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import { Sparkles, TrendingUp, TrendingDown, Eye, MousePointer, DollarSign, Users, Image, Video, LayoutGrid, RefreshCw, CalendarIcon, Info, ArrowUpDown, ArrowUp, ArrowDown, Wand2, ExternalLink, ChevronLeft, ChevronRight, AlertTriangle, CalendarDays, Building2, GraduationCap, X, Filter, ChevronUp, ChevronDown } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
+import { useSearchParams } from "react-router-dom";
 import { CplEvolutionChart } from "@/components/performance/PerformanceCharts";
 import { CreativeCPLHeatmap } from "@/components/creatives/CreativeCPLHeatmap";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { CreativeInsightsModal } from "@/components/creatives/CreativeInsightsModal";
+import { CreativeTable } from "@/components/creatives/CreativeTable";
 import { CplSparkline } from "@/components/creatives/CplSparkline";
 import { useFilters } from "@/contexts/filters-context";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -235,16 +237,39 @@ export default function CreativesPage() {
     const { filters, setBusinessUnit, setCourse, setDateRange, setHideBranding } = useFilters();
     const { businessUnit: unidade, course: curso, dateRange: globalRange, hideBranding } = filters;
 
-    // Sort and pagination
-    const [sortBy, setSortBy] = React.useState<string>("status");
-    const [sortDir, setSortDir] = React.useState<"asc" | "desc">("asc");
-    const [currentPage, setCurrentPage] = React.useState(1);
-    const [minConversions, setMinConversions] = React.useState<number>(0);
-    const [minInvestment, setMinInvestment] = React.useState<number>(0);
-    const [viewMode, setViewMode] = React.useState<"list" | "grid">("list");
-    const [onlyActive, setOnlyActive] = React.useState(true);
-    const [creativeType, setCreativeType] = React.useState<string>("all");
+    // Sort and pagination from URL
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    const sortBy = searchParams.get("sortBy") || "status";
+    const sortDir = (searchParams.get("sortDir") as "asc" | "desc") || "asc";
+    const currentPage = parseInt(searchParams.get("page") || "1", 10);
+    const minConversions = parseInt(searchParams.get("minConv") || "0", 10);
+    const minInvestment = parseInt(searchParams.get("minInv") || "0", 10);
+    const viewMode = (searchParams.get("view") as "list" | "grid") || "list";
+    const onlyActive = searchParams.get("onlyActive") !== "false"; // Default true
+    const creativeType = searchParams.get("type") || "all";
     const itemsPerPage = 100;
+
+    const updateParam = React.useCallback((key: string, value: string | null) => {
+        setSearchParams(prev => {
+            const next = new URLSearchParams(prev);
+            if (value === null || value === "") next.delete(key);
+            else next.set(key, value);
+            return next;
+        }, { replace: true });
+    }, [setSearchParams]);
+
+    const setSortBy = (val: string) => updateParam("sortBy", val);
+    const setSortDir = (val: "asc" | "desc") => updateParam("sortDir", val);
+    const setCurrentPage = (val: number | ((prev: number) => number)) => {
+        const next = typeof val === "function" ? val(currentPage) : val;
+        updateParam("page", next === 1 ? null : next.toString());
+    };
+    const setMinConversions = (val: number) => updateParam("minConv", val === 0 ? null : val.toString());
+    const setMinInvestment = (val: number) => updateParam("minInv", val === 0 ? null : val.toString());
+    const setViewMode = (val: "list" | "grid") => updateParam("view", val === "list" ? null : val);
+    const setOnlyActive = (val: boolean) => updateParam("onlyActive", val ? null : "false");
+    const setCreativeType = (val: string) => updateParam("type", val === "all" ? null : val);
 
     const isMobileUI = useIsMobile();
     const [isFiltersOpen, setIsFiltersOpen] = React.useState(true);
@@ -1434,641 +1459,29 @@ export default function CreativesPage() {
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between pb-4">
                     <CardTitle>Detalhamento por Criativo</CardTitle>
-                    <div className="flex items-center gap-4">
-                        <div className="flex items-center gap-2">
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <div className="relative">
-                                        <Users className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-                                        <Input
-                                            type="number"
-                                            placeholder="Mín. Leads"
-                                            value={minConversions || ""}
-                                            onChange={(e) => setMinConversions(Number(e.target.value))}
-                                            className="h-8 w-32 pl-8 text-xs"
-                                        />
-                                    </div>
-                                </TooltipTrigger>
-                                <TooltipContent>Filtrar por número mínimo de conversões</TooltipContent>
-                            </Tooltip>
-
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <div className="relative">
-                                        <DollarSign className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-                                        <Input
-                                            type="number"
-                                            placeholder="Mín. Invest."
-                                            value={minInvestment || ""}
-                                            onChange={(e) => setMinInvestment(Number(e.target.value))}
-                                            className="h-8 w-32 pl-8 text-xs"
-                                        />
-                                    </div>
-                                </TooltipTrigger>
-                                <TooltipContent>Filtrar por investimento mínimo</TooltipContent>
-                            </Tooltip>
-                        </div>
-                        <div className="flex items-center gap-1 border rounded-md p-1 bg-muted/50">
-                            <Button variant={viewMode === "list" ? "secondary" : "ghost"} size="icon" className="h-7 w-7" onClick={() => setViewMode("list")}>
-                                <LayoutGrid className="h-4 w-4" />
-                            </Button>
-                            <Button variant={viewMode === "grid" ? "secondary" : "ghost"} size="icon" className="h-7 w-7" onClick={() => setViewMode("grid")}>
-                                <Image className="h-4 w-4" />
-                            </Button>
-                        </div>
-                    </div>
                 </CardHeader>
                 <CardContent>
-                    <div className="rounded-md border">
-                        <Table>
-                            <TableHeader>
-                                <TableRow className="hover:bg-transparent text-[13px]">
-                                    <TableHead className="w-[280px] cursor-pointer p-2" onClick={() => toggleSort("campaign_name")}>
-                                        <span className="flex items-center text-[13px]">Campanha {getSortIcon("campaign_name")}</span>
-                                    </TableHead>
-
-                                    <TableHead className="w-[240px] cursor-pointer p-2" onClick={() => toggleSort("ad_name")}>
-                                        <span className="flex items-center text-[13px]">Criativo {getSortIcon("ad_name")}</span>
-                                    </TableHead>
-
-                                    <TableHead className="w-[120px] cursor-pointer p-2" onClick={() => toggleSort("unidade")}>
-                                        <span className="flex items-center text-[13px]">Unidade {getSortIcon("unidade")}</span>
-                                    </TableHead>
-
-                                    <TableHead className="text-right w-[70px] cursor-pointer p-2" onClick={() => toggleSort("ctr")}>
-                                        <span className="flex items-center justify-end text-[13px]">CTR {getSortIcon("ctr")}</span>
-                                    </TableHead>
-
-                                    <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => toggleSort("cpm")}>
-                                        <span className="flex items-center justify-end text-[13px]">CPM {getSortIcon("cpm")}</span>
-                                    </TableHead>
-
-                                    <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => toggleSort("cpl")}>
-                                        <span className="flex items-center justify-end text-[13px]">CPL {getSortIcon("cpl")}</span>
-                                    </TableHead>
-
-                                    <TableHead className="text-right w-[70px] cursor-pointer p-2" onClick={() => toggleSort("conversoes")}>
-                                        <span className="flex items-center justify-end text-[13px]">Conv. {getSortIcon("conversoes")}</span>
-                                    </TableHead>
-
-                                    <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => toggleSort("reach")}>
-                                        <div className="flex flex-col items-end group">
-                                            <span className="flex items-center text-[12px]">Reach/Freq {getSortIcon("reach")}</span>
-                                            <TooltipProvider>
-                                                <Tooltip>
-                                                    <TooltipTrigger asChild>
-                                                        <span className="text-[9px] text-muted-foreground border-b border-dotted cursor-help">Alcance/Saturação</span>
-                                                    </TooltipTrigger>
-                                                    <TooltipContent side="top" className="max-w-[200px] text-[11px] text-left">
-                                                        <p><strong>Reach (Alcance):</strong> Número de contas únc. que viram o anúncio.</p>
-                                                        <p className="mt-1"><strong>Freq (Frequência):</strong> Média de vezes que cada pessoa viu. Alta freq = Saturação.</p>
-                                                    </TooltipContent>
-                                                </Tooltip>
-                                            </TooltipProvider>
-                                        </div>
-                                    </TableHead>
-
-                                    <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => toggleSort("hook_rate")}>
-                                        <div className="flex flex-col items-end group">
-                                            <span className="flex items-center text-[12px]">Hook % {getSortIcon("hook_rate")}</span>
-                                            <TooltipProvider>
-                                                <Tooltip>
-                                                    <TooltipTrigger asChild>
-                                                        <span className="text-[9px] text-muted-foreground border-b border-dotted cursor-help">Gancho</span>
-                                                    </TooltipTrigger>
-                                                    <TooltipContent side="top" className="max-w-[200px] text-[11px]">
-                                                        <p><strong>Vídeo:</strong> % que viu 3s (3s/Imp).</p>
-                                                        <p><strong>Imagem:</strong> CTR Todos (Impacto).</p>
-                                                    </TooltipContent>
-                                                </Tooltip>
-                                            </TooltipProvider>
-                                        </div>
-                                    </TableHead>
-
-                                    <TableHead className="text-right w-[80px] cursor-pointer p-2" onClick={() => toggleSort("hold_rate")}>
-                                        <div className="flex flex-col items-end group">
-                                            <span className="flex items-center text-[12px]">Hold % {getSortIcon("hold_rate")}</span>
-                                            <TooltipProvider>
-                                                <Tooltip>
-                                                    <TooltipTrigger asChild>
-                                                        <span className="text-[9px] text-muted-foreground border-b border-dotted cursor-help">Retenção</span>
-                                                    </TooltipTrigger>
-                                                    <TooltipContent side="top" className="max-w-[200px] text-[11px]">
-                                                        <p><strong>Vídeo:</strong> % ThruPlay (ThruPlay/3s).</p>
-                                                        <p className="text-[10px] text-muted-foreground mb-1">ThruPlay: Vídeos assistidos por 15s ou até o fim.</p>
-                                                        <p><strong>Imagem:</strong> Qualidade (Link/Todos).</p>
-                                                    </TooltipContent>
-                                                </Tooltip>
-                                            </TooltipProvider>
-                                        </div>
-                                    </TableHead>
-
-                                    <TableHead className="text-right w-[90px] cursor-pointer p-2" onClick={() => toggleSort("investimento")}>
-                                        <span className="flex items-center justify-end text-[13px]">Invest. {getSortIcon("investimento")}</span>
-                                    </TableHead>
-
-                                    <TableHead className="w-[120px] p-2 text-center text-[13px]">Histórico CPL</TableHead>
-
-                                    <TableHead className="text-center w-[120px] cursor-pointer p-2" onClick={() => toggleSort("status")}>
-                                        <div className="flex flex-col items-center justify-center gap-0.5 text-[12px] font-bold group">
-                                            <span className="text-foreground/70 uppercase tracking-tighter">Saúde Senior</span>
-                                            <div className="flex items-center gap-1">
-                                                <span className="text-[10px] font-medium text-muted-foreground/60">Andrômeda 2026</span>
-                                                <TooltipProvider>
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <Info className="h-2.5 w-2.5 cursor-help text-muted-foreground/40 group-hover:text-purple-400 transition-colors" />
-                                                        </TooltipTrigger>
-                                                        <TooltipContent className="max-w-[240px] p-3 text-[11px] leading-relaxed">
-                                                            <p className="font-bold mb-1">Algoritmo de Decisão Senior:</p>
-                                                            <p>Score 0-100 ponderado por:</p>
-                                                            <ul className="list-disc pl-4 mt-1 space-y-1">
-                                                                <li><strong>Eficiência (35%):</strong> CPL vs Meta da Conta</li>
-                                                                <li><strong>Momentum (30%):</strong> Slope da tendência (CPL subindo/caindo)</li>
-                                                                <li><strong>Confiança (20%):</strong> Correlação R² ajustada por MAE</li>
-                                                                <li><strong>Volume (15%):</strong> Amostragem de conversões</li>
-                                                            </ul>
-                                                        </TooltipContent>
-                                                    </Tooltip>
-                                                </TooltipProvider>
-                                            </div>
-                                        </div>
-                                    </TableHead>
-
-                                    <TableHead className="w-[60px] text-center p-2 text-[13px]" onClick={() => toggleSort("effective_status")}>Status</TableHead>
-                                    <TableHead className="w-[40px] text-center p-2 text-[13px]">IA</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {isLoading ? (
-                                    Array.from({ length: 5 }).map((_, i) => (
-                                        <TableRow key={i}>
-                                            <TableCell className="p-2"><Skeleton className="h-4 w-32" /></TableCell>
-                                            <TableCell className="p-2 flex gap-2"><Skeleton className="h-10 w-10" /><Skeleton className="h-4 w-32" /></TableCell>
-                                            <TableCell className="p-2"><Skeleton className="h-4 w-12" /></TableCell>
-                                            <TableCell className="p-2"><Skeleton className="h-4 w-8" /></TableCell>
-                                            <TableCell className="p-2"><Skeleton className="h-4 w-8" /></TableCell>
-                                            <TableCell className="p-2"><Skeleton className="h-4 w-12" /></TableCell>
-                                            <TableCell className="p-2"><Skeleton className="h-4 w-8" /></TableCell>
-                                            <TableCell className="p-2 text-right"><Skeleton className="h-4 w-16" /></TableCell>
-                                            <TableCell className="p-2"><Skeleton className="h-8 w-24 mx-auto" /></TableCell>
-                                            <TableCell className="p-2 text-center"><Skeleton className="h-10 w-10 mx-auto rounded-full" /></TableCell>
-                                            <TableCell className="p-2 text-center"><Skeleton className="h-4 w-7 mx-auto" /></TableCell>
-                                            <TableCell className="p-2 text-center"><Skeleton className="h-6 w-6 mx-auto" /></TableCell>
-                                        </TableRow>
-                                    ))
-                                ) : paginatedData.length === 0 ? (
-                                    <TableRow>
-                                        <TableCell colSpan={11} className="h-24 text-center">
-                                            Nenhum criativo encontrado.
-                                        </TableCell>
-                                    </TableRow>
-                                ) : (
-                                    paginatedData.map((row) => (
-                                        <TableRow key={row.ad_id} className="group hover:bg-muted/50 text-[13px]">
-
-                                            {/* 1. Campanha */}
-                                            <TableCell className="p-2 max-w-[200px]">
-                                                <TooltipProvider>
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <div className="text-foreground truncate cursor-help" title={row.campaign_name}>
-                                                                {row.campaign_name}
-                                                            </div>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent side="right" className="max-w-[300px] text-[11px]">
-                                                            {row.campaign_name}
-                                                        </TooltipContent>
-                                                    </Tooltip>
-                                                </TooltipProvider>
-                                            </TableCell>
-
-                                            {/* 4. Criativo (Thumb + Name) */}
-                                            <TableCell className="p-2 max-w-[240px]">
-                                                <div className="flex gap-2 min-w-0 items-center">
-                                                    <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md border bg-muted group/image">
-                                                        {row.thumbnail_url || row.image_url ? (
-                                                            <HoverCard>
-                                                                <HoverCardTrigger asChild>
-                                                                    <div className="h-full w-full cursor-pointer">
-                                                                        <img
-                                                                            src={row.thumbnail_url || row.image_url}
-                                                                            alt={row.ad_name || ""}
-                                                                            className="h-full w-full object-cover transition-transform duration-300 group-hover/image:scale-110"
-                                                                            loading="lazy"
-                                                                        />
-                                                                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/image:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
-                                                                            <Eye className="h-4 w-4 text-white drop-shadow-md" />
-                                                                        </div>
-                                                                    </div>
-                                                                </HoverCardTrigger>
-                                                                <HoverCardContent className="w-[320px] p-0 overflow-hidden" side="right" align="center">
-                                                                    <img
-                                                                        src={row.thumbnail_url || row.image_url}
-                                                                        alt={row.ad_name || ""}
-                                                                        className="w-full h-auto object-cover"
-                                                                        loading="lazy"
-                                                                    />
-                                                                </HoverCardContent>
-                                                            </HoverCard>
-                                                        ) : (
-                                                            <div className="flex h-full w-full items-center justify-center bg-secondary">
-                                                                {getCreativeIcon(row.creative_type)}
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                    <div className="flex flex-col min-w-0">
-                                                        <TooltipProvider>
-                                                            <Tooltip>
-                                                                <TooltipTrigger asChild>
-                                                                    <a
-                                                                        href={row.preview_shareable_link || row.image_url || `https://www.facebook.com/ads/library/?id=${row.ad_id}`}
-                                                                        target="_blank"
-                                                                        rel="noopener noreferrer"
-                                                                        className="font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
-                                                                    >
-                                                                        {row.ad_name || "Sem Nome"}
-                                                                        <ExternalLink className="h-2.5 w-2.5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                                                                    </a>
-                                                                </TooltipTrigger>
-                                                                <TooltipContent side="top">
-                                                                    <p className="text-[10px] font-mono">ID: {row.ad_id}</p>
-                                                                </TooltipContent>
-                                                            </Tooltip>
-                                                        </TooltipProvider>
-                                                        <div className="flex items-center gap-1">
-                                                            <Badge variant="outline" className="px-1 py-0 h-4 text-[9px] border-primary/20 text-muted-foreground">
-                                                                {row.creative_type || "Anúncio"}
-                                                            </Badge>
-                                                            {(() => {
-                                                                // Simple Fatigue logic for UI indicator
-                                                                const history = row.dailyHistory || [];
-                                                                const isFatigued = history.length >= 7 &&
-                                                                    stableBenchmarks.avgCPL && row.cpl && row.cpl > stableBenchmarks.avgCPL * 1.5;
-
-                                                                if (isFatigued) {
-                                                                    return (
-                                                                        <Badge variant="outline" className="px-1 py-0 h-4 text-[9px] border-red-200 bg-red-50 text-red-600 flex items-center gap-0.5">
-                                                                            <AlertTriangle className="h-2 w-2" /> Fadiga
-                                                                        </Badge>
-                                                                    );
-                                                                }
-                                                                return null;
-                                                            })()}
-                                                            {row.has_insights && (
-                                                                <TooltipProvider>
-                                                                    <Tooltip>
-                                                                        <TooltipTrigger asChild>
-                                                                            <span className="text-[9px] text-purple-600 font-medium flex items-center gap-0.5 cursor-help">
-                                                                                <Sparkles className="h-2 w-2" /> IA
-                                                                            </span>
-                                                                        </TooltipTrigger>
-                                                                        <TooltipContent className="text-[10px]">IA já analisou este criativo</TooltipContent>
-                                                                    </Tooltip>
-                                                                </TooltipProvider>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </TableCell>
-
-                                            {/* 5. Unidade */}
-                                            <TableCell className="p-2 text-muted-foreground max-w-[120px]">
-                                                <div className="flex flex-col min-w-0" title={`${row.unidade} - ${row.curso}`}>
-                                                    <div className="font-medium text-foreground leading-tight text-[12px]">{row.unidade}</div>
-                                                    <div className="text-[11px] leading-tight opacity-80">{row.curso}</div>
-                                                </div>
-                                            </TableCell>
-
-                                            {/* 6. CTR */}
-                                            <TableCell className="p-2 text-right">
-                                                <div className={cn(
-                                                    "font-medium font-mono text-[12px]",
-                                                    (row.ctr || 0) > 0.015 ? "text-emerald-600" : ""
-                                                )}>
-                                                    {pct(row.ctr)}
-                                                </div>
-                                            </TableCell>
-
-                                            {/* 7. CPM */}
-                                            <TableCell className="p-2 text-right">
-                                                <div className="font-medium font-mono text-[12px] text-muted-foreground">
-                                                    {brl((row.investimento / (row.impressoes || 1)) * 1000)}
-                                                </div>
-                                            </TableCell>
-
-                                            {/* 8. CPL */}
-                                            <TableCell className="p-2 text-right">
-                                                <div className={cn(
-                                                    "font-medium font-mono text-[12px]",
-                                                    !row.cpl ? "text-muted-foreground" :
-                                                        stableBenchmarks.avgCPL && row.cpl <= stableBenchmarks.avgCPL ? "text-emerald-600" :
-                                                            stableBenchmarks.avgCPL && row.cpl <= stableBenchmarks.avgCPL * 1.3 ? "text-amber-500" :
-                                                                "text-red-600"
-                                                )}>
-                                                    {brl(row.cpl)}
-                                                </div>
-                                            </TableCell>
-
-                                            {/* 9. Conversões */}
-                                            <TableCell className="p-2 text-right">
-                                                <div className="font-medium font-mono text-[12px]">{row.conversoes}</div>
-                                            </TableCell>
-
-                                            {/* Reach/Frequency Column */}
-                                            <TableCell className="p-2 text-right">
-                                                <div className="flex flex-col items-end">
-                                                    <span className="font-mono text-[11px] font-medium">{row.reach?.toLocaleString() || "-"}</span>
-                                                    <Badge variant="outline" className="px-1 py-0 h-3 text-[9px] border-slate-200 text-slate-500">
-                                                        {row.frequency?.toFixed(2) || "1.00"}x
-                                                    </Badge>
-                                                </div>
-                                            </TableCell>
-
-                                            {/* Hook Rate Column */}
-                                            <TableCell className="p-2 text-right">
-                                                <TooltipProvider>
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <div className={cn(
-                                                                "font-mono text-[11px] font-bold cursor-help underline decoration-dotted decoration-muted-foreground/30 underline-offset-2",
-                                                                (row.hook_rate === null || row.hook_rate === undefined) ? "text-muted-foreground" :
-                                                                    row.creative_type !== 'Vídeo'
-                                                                        ? ((row.hook_rate || 0) > 1.0 ? "text-emerald-500" : (row.hook_rate || 0) >= 0.5 ? "text-amber-600 dark:text-amber-500" : "text-red-500")
-                                                                        : ((row.hook_rate || 0) > 25 ? "text-emerald-500" : (row.hook_rate || 0) >= 15 ? "text-amber-600 dark:text-amber-500" : "text-red-500")
-                                                            )}>
-                                                                {(row.hook_rate !== null && row.hook_rate !== undefined) ? `${row.hook_rate}%` : "-"}
-                                                            </div>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent side="right" className="text-[10px] p-2 space-y-1 bg-popover border-border shadow-xl">
-                                                            {row.creative_type !== 'Vídeo' ? (
-                                                                <>
-                                                                    <p className="font-bold border-b pb-1 mb-1">Hook Imagem (Meta 1.5%)</p>
-                                                                    <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 opacity-90">
-                                                                        <span>&lt; 0.5%</span><span className="text-red-500 font-mono text-right">0-30 pts</span>
-                                                                        <span>0.5% - 1.0%</span><span className="text-amber-500 font-mono text-right">30-60 pts</span>
-                                                                        <span>&gt; 1.0%</span><span className="text-emerald-500 font-mono text-right">60-100 pts</span>
-                                                                    </div>
-                                                                </>
-                                                            ) : (
-                                                                <>
-                                                                    <p className="font-bold border-b pb-1 mb-1">Hook Vídeo (Meta 30%)</p>
-                                                                    <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 opacity-90">
-                                                                        <span>&lt; 15%</span><span className="text-red-500 font-mono text-right">0-50 pts</span>
-                                                                        <span>15% - 25%</span><span className="text-amber-500 font-mono text-right">50-80 pts</span>
-                                                                        <span>&gt; 25%</span><span className="text-emerald-500 font-mono text-right">80-100 pts</span>
-                                                                    </div>
-                                                                </>
-                                                            )}
-                                                        </TooltipContent>
-                                                    </Tooltip>
-                                                </TooltipProvider>
-                                            </TableCell>
-
-                                            {/* Hold Rate Column */}
-                                            <TableCell className="p-2 text-right">
-                                                <TooltipProvider>
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <div className={cn(
-                                                                "font-mono text-[11px] font-bold cursor-help underline decoration-dotted decoration-muted-foreground/30 underline-offset-2",
-                                                                (row.hold_rate === null || row.hold_rate === undefined) ? "text-muted-foreground" :
-                                                                    row.creative_type !== 'Vídeo'
-                                                                        ? ((row.hold_rate || 0) > 85 ? "text-emerald-500" : (row.hold_rate || 0) >= 60 ? "text-amber-600 dark:text-amber-500" : "text-red-500")
-                                                                        : ((row.hold_rate || 0) > 30 ? "text-emerald-500" : (row.hold_rate || 0) >= 20 ? "text-amber-600 dark:text-amber-500" : "text-red-500")
-                                                            )}>
-                                                                {(row.hold_rate !== null && row.hold_rate !== undefined) ? `${row.hold_rate}%` : "-"}
-                                                            </div>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent side="right" className="text-[10px] p-2 space-y-1 bg-popover border-border shadow-xl">
-                                                            {row.creative_type !== 'Vídeo' ? (
-                                                                <>
-                                                                    <p className="font-bold border-b pb-1 mb-1">Hold Imagem (Meta 80%)</p>
-                                                                    <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 opacity-90">
-                                                                        <span>&lt; 60%</span><span className="text-red-500 font-mono text-right">0-50 pts</span>
-                                                                        <span>60% - 85%</span><span className="text-amber-500 font-mono text-right">50-80 pts</span>
-                                                                        <span>&gt; 85%</span><span className="text-emerald-500 font-mono text-right">80-100 pts</span>
-                                                                    </div>
-                                                                </>
-                                                            ) : (
-                                                                <>
-                                                                    <p className="font-bold border-b pb-1 mb-1">Hold Vídeo (Meta 40%)</p>
-                                                                    <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 opacity-90">
-                                                                        <span>&lt; 20%</span><span className="text-red-500 font-mono text-right">0-50 pts</span>
-                                                                        <span>20% - 30%</span><span className="text-amber-500 font-mono text-right">50-80 pts</span>
-                                                                        <span>&gt; 30%</span><span className="text-emerald-500 font-mono text-right">80-100 pts</span>
-                                                                    </div>
-                                                                </>
-                                                            )}
-                                                        </TooltipContent>
-                                                    </Tooltip>
-                                                </TooltipProvider>
-                                            </TableCell>
-
-                                            {/* 10. Investimento */}
-                                            <TableCell className="p-2 text-right text-muted-foreground font-mono text-[12px]">
-                                                {brl(row.investimento)}
-                                            </TableCell>
-
-                                            <TableCell className="p-2 w-[120px]">
-                                                <CplSparkline
-                                                    data={row.dailyHistory || []}
-                                                    avgCpl={stableBenchmarks.avgCPL}
-                                                    width={100}
-                                                    height={32}
-                                                />
-                                            </TableCell>
-
-                                            {/* 11. Senior Health Widget */}
-                                            <TableCell className="p-2 text-center">
-                                                <HoverCard openDelay={200} closeDelay={100}>
-                                                    <HoverCardTrigger asChild>
-                                                        <div className="flex flex-col items-center gap-1.5 cursor-help group">
-                                                            <div className="relative flex items-center justify-center">
-                                                                {/* Score Ring */}
-                                                                <svg className="w-10 h-10 transform -rotate-90">
-                                                                    <circle
-                                                                        cx="20" cy="20" r="16"
-                                                                        stroke="currentColor"
-                                                                        strokeWidth="3.5"
-                                                                        fill="transparent"
-                                                                        className="text-muted/20"
-                                                                    />
-                                                                    <circle
-                                                                        cx="20" cy="20" r="16"
-                                                                        stroke="currentColor"
-                                                                        strokeWidth="3.5"
-                                                                        strokeDasharray={100}
-                                                                        strokeDashoffset={100 - (row.healthScore?.score || 0)}
-                                                                        strokeLinecap="round"
-                                                                        fill="transparent"
-                                                                        className={cn(
-                                                                            "transition-all duration-1000",
-                                                                            row.healthScore?.color === 'emerald' ? "text-emerald-500" :
-                                                                                row.healthScore?.color === 'emerald-light' ? "text-emerald-400" :
-                                                                                    row.healthScore?.color === 'amber' ? "text-amber-500" :
-                                                                                        row.healthScore?.color === 'red' ? "text-red-500" : "text-blue-500"
-                                                                        )}
-                                                                    />
-                                                                </svg>
-                                                                <span className="absolute text-[10px] font-bold">{row.healthScore?.score}</span>
-                                                            </div>
-                                                            <Badge className={cn(
-                                                                "text-[9px] px-1.5 py-0 min-w-[70px] justify-center uppercase font-black tracking-tighter shadow-sm",
-                                                                row.healthScore?.color === 'emerald' ? "bg-emerald-600 hover:bg-emerald-700 text-white" :
-                                                                    row.healthScore?.color === 'emerald-light' ? "bg-emerald-500/80 hover:bg-emerald-600 text-white" :
-                                                                        row.healthScore?.color === 'amber' ? "bg-amber-500 hover:bg-amber-600 text-white" :
-                                                                            row.healthScore?.color === 'red' ? "bg-red-600 hover:bg-red-700 text-white" : "bg-blue-600 text-white"
-                                                            )}>
-                                                                {row.healthScore?.action}
-                                                            </Badge>
-                                                        </div>
-                                                    </HoverCardTrigger>
-                                                    <HoverCardContent side="left" className="w-[240px] p-3 space-y-3 shadow-2xl border-border/50 bg-popover text-popover-foreground z-50">
-                                                        <TooltipProvider>
-                                                            <div className="space-y-1">
-                                                                <div className="flex items-center justify-between">
-                                                                    <Tooltip>
-                                                                        <TooltipTrigger asChild>
-                                                                            <p className="text-[10px] uppercase font-bold text-muted-foreground cursor-help underline decoration-dotted decoration-muted-foreground/30 underline-offset-2">Pilar de Saúde</p>
-                                                                        </TooltipTrigger>
-                                                                        <TooltipContent side="top" className="text-[10px] max-w-[200px]">
-                                                                            Pontuação final ponderada de 0-100 refletindo a saúde matemática geral do criativo.
-                                                                        </TooltipContent>
-                                                                    </Tooltip>
-                                                                    <p className="text-[10px] font-mono font-bold text-foreground">{row.healthScore?.score}/100</p>
-                                                                </div>
-                                                                <div className="h-1 bg-muted rounded-full overflow-hidden">
-                                                                    <div className={cn("h-full transition-all duration-1000",
-                                                                        row.healthScore?.color === 'emerald' ? "bg-emerald-500" :
-                                                                            row.healthScore?.color === 'emerald-light' ? "bg-emerald-400" :
-                                                                                row.healthScore?.color === 'amber' ? "bg-amber-500" : "bg-red-500"
-                                                                    )} style={{ width: `${row.healthScore?.score}%` }} />
-                                                                </div>
-                                                            </div>
-
-                                                            <div className="space-y-2">
-                                                                {[
-                                                                    {
-                                                                        label: `Eficiência (${brl(row.cpl)})`,
-                                                                        val: row.healthScore?.pillars?.efficiency,
-                                                                        color: 'bg-emerald-500',
-                                                                        desc: (row.healthScore as any)?.reasons?.efficiency || 'CPL vs Média da conta'
-                                                                    },
-                                                                    {
-                                                                        label: (row.healthScore as any)?.reasons?.stabilityLabel || 'Atenção (—)',
-                                                                        val: row.healthScore?.pillars?.stability,
-                                                                        color: 'bg-blue-500',
-                                                                        desc: (row.healthScore as any)?.reasons?.stability || 'Índice de atenção do criativo'
-                                                                    },
-                                                                    {
-                                                                        label: row.frequency != null ? `Frequência (${row.frequency.toFixed(2)}x)` : 'Frequência (—)',
-                                                                        val: row.healthScore?.pillars?.fatigue,
-                                                                        color: 'bg-purple-500',
-                                                                        desc: (row.healthScore as any)?.reasons?.fatigue || 'Saturação de público'
-                                                                    },
-                                                                    {
-                                                                        label: `Volume (${row.conversoes || 0} conv.)`,
-                                                                        val: row.healthScore?.pillars?.volume,
-                                                                        color: 'bg-amber-500',
-                                                                        desc: (row.healthScore as any)?.reasons?.volume || 'Conversões para confiança estatística'
-                                                                    }
-                                                                ].map((p, i) => (
-                                                                    <Tooltip key={i}>
-                                                                        <TooltipTrigger asChild>
-                                                                            <div className="space-y-1 cursor-help group/pill">
-                                                                                <div className="flex justify-between text-[9px] uppercase font-medium">
-                                                                                    <span className="group-hover/pill:text-foreground transition-colors">{p.label}</span>
-                                                                                    <span>{p.val}%</span>
-                                                                                </div>
-                                                                                <div className="h-1 bg-muted/50 rounded-full overflow-hidden">
-                                                                                    <div className={cn("h-full", p.color)} style={{ width: `${p.val}%` }} />
-                                                                                </div>
-                                                                            </div>
-                                                                        </TooltipTrigger>
-                                                                        <TooltipContent side="right" className="text-[10px] max-w-[220px]">
-                                                                            {p.desc}
-                                                                        </TooltipContent>
-                                                                    </Tooltip>
-                                                                ))}
-                                                            </div>
-
-                                                            <div className="pt-2 border-t border-border/50">
-                                                                <p className="text-[10px] leading-tight text-muted-foreground italic font-medium">
-                                                                    <span className="text-foreground font-bold italic-none">Nota do Especialista: </span>
-                                                                    {row.healthScore?.action === 'Escalar Agreste' ? "Oportunidade rara: alta correlação de queda e custo ultra-eficiente. Siga com +20%." :
-                                                                        row.healthScore?.action === 'Pausar' ? "Hemorragia de investimento: CPL fora da meta com tendência de alta severa." :
-                                                                            row.healthScore?.action === 'Aprendizado' ? "Aguardando 7 dias de dados para estabilizar a telemetria Andrômeda." :
-                                                                                "Performance estável: manter vigilância e otimizar funil se o CPL subir."}
-                                                                </p>
-                                                            </div>
-                                                        </TooltipProvider>
-                                                    </HoverCardContent>
-                                                </HoverCard>
-                                            </TableCell>
-
-                                            {/* 10. Status */}
-                                            <TableCell className="p-2 text-center">
-                                                <TooltipProvider>
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <div className="flex items-center justify-center">
-                                                                <Switch
-                                                                    checked={row.effective_status === 'ACTIVE'}
-                                                                    className="data-[state=checked]:bg-blue-600 h-4 w-7 pointer-events-none scale-75"
-                                                                />
-                                                            </div>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent className="text-[10px]">
-                                                            {row.effective_status === 'ACTIVE' ? 'Ativo' : 'Pausado'}
-                                                        </TooltipContent>
-                                                    </Tooltip>
-                                                </TooltipProvider>
-                                            </TableCell>
-
-                                            {/* 11. IA */}
-                                            <TableCell className="p-2 text-center">
-                                                <CreativeAnalysisHover row={row} onOpenInsights={() => openInsightsModal(row)} />
-                                            </TableCell>
-                                        </TableRow>
-                                    ))
-                                )}
-                            </TableBody>
-                        </Table>
-                    </div>
-
-                    {/* Pagination */}
-                    {totalPages > 1 && (
-                        <div className="flex items-center justify-between py-4">
-                            <span className="text-sm text-muted-foreground">
-                                Mostrando <strong>{(currentPage - 1) * itemsPerPage + 1}</strong>-<strong>{Math.min(currentPage * itemsPerPage, aggregatedData.length)}</strong> de <strong>{aggregatedData.length}</strong> criativos
-                            </span>
-                            <div className="flex items-center space-x-2">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                                    disabled={currentPage === 1}
-                                >
-                                    <ChevronLeft className="h-4 w-4" />
-                                </Button>
-                                <span className="text-sm text-muted-foreground">
-                                    Página {currentPage} de {totalPages}
-                                </span>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-                                    disabled={currentPage === totalPages}
-                                >
-                                    <ChevronRight className="h-4 w-4" />
-                                </Button>
-                            </div>
-                        </div>
-                    )}
+                    <CreativeTable 
+                        data={aggregatedData}
+                        isLoading={isLoading}
+                        avgCPL={kpis.avgCPL}
+                        sortBy={sortBy}
+                        sortDir={sortDir}
+                        onSort={toggleSort}
+                        minConversions={minConversions}
+                        setMinConversions={setMinConversions}
+                        minInvestment={minInvestment}
+                        setMinInvestment={setMinInvestment}
+                        viewMode={viewMode}
+                        setViewMode={setViewMode}
+                        currentPage={currentPage}
+                        setCurrentPage={setCurrentPage}
+                        itemsPerPage={itemsPerPage}
+                        onOpenInsights={openInsightsModal}
+                        renderAnalysisHover={(row, onOpen) => <CreativeAnalysisHover row={row} onOpenInsights={onOpen} />}
+                    />
                 </CardContent>
             </Card>
-
             {/* Insights Modal */}
             <CreativeInsightsModal
                 open={insightsModal.open}

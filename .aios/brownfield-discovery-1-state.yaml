@@ -1,0 +1,27 @@
+workflow: brownfield-discovery
+instance_id: brownfield-discovery-1
+status: active
+current_step: 1
+total_steps: 5 # 3 parallel phases + 2 consolidation/final phases
+steps:
+  - id: system_documentation
+    status: pending
+    agent: architect
+    action: document-project
+  - id: database_documentation
+    status: pending
+    agent: data-engineer
+    action: db-schema-audit
+  - id: frontend_documentation
+    status: pending
+    agent: ux-design-expert
+    action: create-front-end-spec
+  - id: initial_consolidation
+    status: pending
+    agent: architect
+    action: consolidate_findings_draft
+  - id: final_assessment
+    status: pending
+    agent: architect
+    action: finalize_assessment
+started_at: '2026-02-22T20:59:00-03:00'
