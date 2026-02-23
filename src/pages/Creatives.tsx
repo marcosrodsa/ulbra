@@ -521,8 +521,9 @@ export default function CreativesPage() {
             fatigue: Math.round(fatigueScore)
         };
 
-        // Learning Guardrail
-        const isLearning = conversions < 5 || (row.dailyHistory?.length || 0) < 3;
+        // Learning Guardrail (Rigorous: 10 conversions and R$ 100 spend)
+        const totalSpend = row.investimento || 0;
+        const isLearning = conversions < 10 || totalSpend < 100 || (row.dailyHistory?.length || 0) < 3;
 
         let action = "";
         let color = "";

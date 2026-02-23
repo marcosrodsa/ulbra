@@ -397,15 +397,22 @@ export function CreativeTable({
                                                         )}
                                                     </div>
                                                     <div className="flex flex-col min-w-0">
-                                                        <a
-                                                            href={row.preview_shareable_link || row.image_url || `https://www.facebook.com/ads/library/?id=${row.ad_id}`}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
-                                                        >
-                                                            <span className="truncate">{row.ad_name || "Sem Nome"}</span>
-                                                            <ExternalLink className="h-2.5 w-2.5 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
-                                                        </a>
+                                                        <Tooltip>
+                                                            <TooltipTrigger asChild>
+                                                                <a
+                                                                    href={row.preview_shareable_link || row.image_url || `https://www.facebook.com/ads/library/?id=${row.ad_id}`}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    className="font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-help"
+                                                                >
+                                                                    <span className="truncate">{row.ad_name || "Sem Nome"}</span>
+                                                                    <ExternalLink className="h-2.5 w-2.5 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
+                                                                </a>
+                                                            </TooltipTrigger>
+                                                            <TooltipContent side="top" className="text-[10px] font-mono">
+                                                                ID: {row.ad_id}
+                                                            </TooltipContent>
+                                                        </Tooltip>
                                                         <div className="flex items-center gap-1">
                                                             <Badge variant="outline" className="px-1 py-0 h-4 text-[9px] border-primary/20 text-muted-foreground line-clamp-1 truncate">
                                                                 {row.creative_type || "Anúncio"}
