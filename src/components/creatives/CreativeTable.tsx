@@ -261,15 +261,65 @@ export function CreativeTable({
                                             <TooltipTrigger asChild>
                                                 <Info className="h-3 w-3 text-muted-foreground cursor-help shrink-0" onClick={e => e.stopPropagation()} />
                                             </TooltipTrigger>
-                                            <TooltipContent side="bottom" className="max-w-[240px] text-left p-3 space-y-2">
-                                                <p className="font-bold text-[11px]">Algoritmo de Decisão Senior:</p>
-                                                <p className="text-[10px] text-muted-foreground">Score 0-100 ponderado por:</p>
-                                                <ul className="space-y-1.5 text-[10px]">
-                                                    <li><strong>Eficiência (35%):</strong> CPL vs Meta da Conta</li>
-                                                    <li><strong>Momentum (30%):</strong> Slope da tendência (CPL subindo/caindo)</li>
-                                                    <li><strong>Confiança (20%):</strong> Correlação R² ajustada por MAE</li>
-                                                    <li><strong>Volume (15%):</strong> Amostragem de conversões</li>
-                                                </ul>
+                                            <TooltipContent side="bottom" className="w-[280px] p-4 space-y-4 shadow-2xl border-border/50 bg-popover text-popover-foreground z-50">
+                                                <div className="space-y-1.5">
+                                                    <p className="text-[11px] font-bold uppercase tracking-widest text-primary">Algoritmo de Decisão Senior</p>
+                                                    <p className="text-[10px] text-muted-foreground leading-relaxed">
+                                                        Cálculo do Score Final (0-100) baseado no peso estatístico de 4 pilares fundamentais:
+                                                    </p>
+                                                </div>
+
+                                                <div className="space-y-3 pt-1">
+                                                    {/* Eficiência */}
+                                                    <div className="space-y-1">
+                                                        <div className="flex justify-between items-center text-[10px] font-bold">
+                                                            <span>EFICIÊNCIA</span>
+                                                            <span className="text-primary">35%</span>
+                                                        </div>
+                                                        <div className="h-1 w-full bg-muted rounded-full">
+                                                            <div className="h-full bg-emerald-500 rounded-full" style={{ width: '35%' }} />
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Momentum / Atenção */}
+                                                    <div className="space-y-1">
+                                                        <div className="flex justify-between items-center text-[10px] font-bold">
+                                                            <span>ATENÇÃO/RET. 🖼️🎬</span>
+                                                            <span className="text-primary">30%</span>
+                                                        </div>
+                                                        <div className="h-1 w-full bg-muted rounded-full">
+                                                            <div className="h-full bg-blue-500 rounded-full" style={{ width: '30%' }} />
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Frequência */}
+                                                    <div className="space-y-1">
+                                                        <div className="flex justify-between items-center text-[10px] font-bold">
+                                                            <span>FREQUÊNCIA/FADIGA</span>
+                                                            <span className="text-primary">20%</span>
+                                                        </div>
+                                                        <div className="h-1 w-full bg-muted rounded-full">
+                                                            <div className="h-full bg-purple-500 rounded-full" style={{ width: '20%' }} />
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Volume */}
+                                                    <div className="space-y-1">
+                                                        <div className="flex justify-between items-center text-[10px] font-bold">
+                                                            <span>VOLUME (VALIDAÇÃO)</span>
+                                                            <span className="text-primary">15%</span>
+                                                        </div>
+                                                        <div className="h-1 w-full bg-muted rounded-full">
+                                                            <div className="h-full bg-amber-500 rounded-full" style={{ width: '15%' }} />
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div className="pt-3 border-t">
+                                                    <p className="text-[9px] font-mono text-muted-foreground leading-tight italic">
+                                                        Fórmula: Σ (PilarScore * Peso) = Score Final
+                                                    </p>
+                                                </div>
                                             </TooltipContent>
                                         </Tooltip>
                                     </TooltipProvider>

@@ -505,12 +505,12 @@ export default function CreativesPage() {
             fatigueReason = `Frequência ${freqVal.toFixed(2)}x — em elevação (Alerta em 2.5x).`;
         }
 
-        // Final Weighted Score
+        // Final Weighted Score (Aligned with Technical Docs: 35/30/20/15)
         const totalScore = Math.round(
-            (efficiencyScore * 0.40) +
-            (volumeScore * 0.25) +
-            (stabilityScore * 0.20) +
-            (fatigueScore * 0.15)
+            (efficiencyScore * 0.35) +
+            (stabilityScore * 0.30) +
+            (fatigueScore * 0.20) +
+            (volumeScore * 0.15)
         );
 
         // Round pillars for display
@@ -784,7 +784,17 @@ export default function CreativesPage() {
     // 2b. DISPLAY KPIs (Filtered - matches what user sees on screen)
     const kpis: KPIs = React.useMemo(() => {
         if (!data || !allAggregated) {
-            return { totalCreatives: 0, totalConversions: 0, avgCPL: null, avgCTR: 0, totalSpend: 0 };
+            return {
+                totalCreatives: 0,
+                totalConversions: 0,
+                avgCPL: null,
+                avgCTR: 0,
+                totalSpend: 0,
+                avgCPM: 0,
+                avgFrequency: 1.0,
+                hookRateDisplay: "0%",
+                holdRateDisplay: "0%"
+            };
         }
 
         // 1. DATA FOR KPIs
