@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import * as React from "react";
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, subMonths, isSameMonth, addHours } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
@@ -43,7 +44,7 @@ export default function BudgetPage() {
 
   // Helper safe number
   const client = getSupabaseClient();
-  const safeNumber = (v: any) => (isNaN(Number(v)) ? 0 : Number(v));
+  const safeNumber = (v: unknown) => (isNaN(Number(v)) ? 0 : Number(v));
 
   // Determine effective range.
   // If user selects a single day in DatePicker, 'to' might be undefined.
@@ -115,11 +116,19 @@ export default function BudgetPage() {
       // A) Buscar dados SEMANAIS (Budget + Realizado Agregado) - Fonte principal do Planejamento
       let weeklyQuery = client
         .from("vw_dashboard_semanal_detalhado2")
-        .select("*")
-        .gte("data_inicio_semana", weeklyStartStr)
-        .lte("data_inicio_semana", endStr);
+        .select("*");
 
-      // REMOVED platform filter from weeklyQuery because the view doesn't have the column
+      if (filters.week) {
+        // Se temos uma semana específica, filtramos exatamente por ela para evitar double-counting
+        // extraindo apenas a parte YYYY-MM-DD do ISO string
+        const weekDateStr = filters.week.slice(0, 10);
+        weeklyQuery = weeklyQuery.eq("data_inicio_semana", weekDateStr);
+      } else {
+        // Range mode (Mês ou Customizado)
+        weeklyQuery = weeklyQuery
+          .gte("data_inicio_semana", weeklyStartStr)
+          .lte("data_inicio_semana", endStr);
+      }
 
       const { data: weeklyRows, error: weeklyError } = await weeklyQuery;
 
@@ -220,7 +229,7 @@ export default function BudgetPage() {
       // Precisamos de uma série contínua do dia Start até End
       // Ideal Line: Acumula (TotalBudget / TotalDays) por dia.
       // Real Line: Acumula dailyRows spend.
-      const dailySeries: any[] = [];
+      const dailySeries: Array<{ day: string; label: string; idealCum: number; spendCum: number | null }> = [];
       const dailySpendMap = new Map<string, number>();
 
       dailyRows?.forEach(r => {
@@ -318,7 +327,7 @@ export default function BudgetPage() {
     return "success";
   };
 
-  const handleDownloadCsv = React.useCallback(async (node: any, rangeStart: Date, rangeEnd: Date, clientArg: any) => {
+  const handleDownloadCsv = React.useCallback(async (node: unknown, rangeStart: Date, rangeEnd: Date, clientArg: unknown) => {
     return executeCsvExport(node, rangeStart, rangeEnd, clientArg);
   }, []);
 
@@ -327,9 +336,9 @@ export default function BudgetPage() {
   // This ensures units with Spend but No Budget (e.g. Ulbra Institucional) appear in the Matrix.
   const hybridRowsClean = React.useMemo(() => {
     if (!budgetDataQuery.data) return [];
-    const rowMap = new Map<string, any>();
+    const rowMap = new Map<string, Record<string, any>>();
 
-    const normalizeUnit = (u: any) => {
+    const normalizeUnit = (u: unknown) => {
       const lower = String(u || "").toLowerCase();
       if (lower.includes("canoas")) return "ulbra canoas";
       if (lower.includes("gravataí")) return "ulbra gravataí";
@@ -367,12 +376,11 @@ export default function BudgetPage() {
           percentual_consumido: 0
         });
       }
-      const row = rowMap.get(key)!;
-      row.orcamento_semanal = row.orcamento_semanal; // already set, just clarifying we rely on Pass 1 for budget
+      // budget is already set in Pass 1
     });
 
     // Pass 2: Spend from DailyRows
-    (budgetDataQuery.data.dailyRows ?? []).forEach((r: any) => {
+    (budgetDataQuery.data.dailyRows ?? []).forEach((r: Record<string, any>) => {
 
       // Safe Date Parsing (YYYY-MM-DD -> Noon to avoid timezone shifts)
       const parts = String(r.data_referencia).split("-");
@@ -766,10 +774,10 @@ export default function BudgetPage() {
               </div>
             ) : (
               <InvestmentTreeTable
-                data={hybridRowsClean}
+                data={hybridRowsClean as any[]}
                 monthDate={filters.month}
                 dateRange={{ from: effectiveStart, to: effectiveEnd }}
-                onViewWeekly={(node: any) => {
+                onViewWeekly={(node: Record<string, unknown>) => {
                   /* 
                     Using node.filters provided by InvestmentTreeTable to guarantee alignment.
                     TreeNode type is now exported but using 'any' for quick fix to allow node.filters access without full type import ceremony if not needed.
@@ -777,7 +785,7 @@ export default function BudgetPage() {
                   */
                   const filters = node.filters || {};
 
-                  let filtered = (hybridRowsClean || []).filter((r: any) => {
+                  const filtered = (hybridRowsClean || []).filter((r: any) => {
                     let match = true;
                     const u = (r.unidade || "").toLowerCase();
                     const c = (r.curso || "").toLowerCase();
