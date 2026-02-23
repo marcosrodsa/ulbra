@@ -648,7 +648,7 @@ export function CreativeTable({
 
                                                         <div className="pt-4 mt-2 border-t">
                                                             <p className="text-[11px] leading-relaxed text-slate-500 italic">
-                                                                <strong>Nota do Especialista:</strong> {row.healthScore?.score >= 80 ? "Performance excelente: escalar com confiança." : row.healthScore?.score >= 50 ? "Performance estável: manter vigilância e otimizar funil se o CPL subir." : "Performance crítica: considerar pausar ou trocar criativo."}
+                                                                <strong>Nota do Especialista:</strong> {row.healthScore?.specialistNote}
                                                             </p>
                                                         </div>
                                                     </HoverCardContent>

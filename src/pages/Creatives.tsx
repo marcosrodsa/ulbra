@@ -545,6 +545,19 @@ export default function CreativesPage() {
             color = "red";
         }
 
+        let specialistNote = "";
+        if (isLearning) {
+            specialistNote = "Fase de aprendizado: aguarde mais volume (mín. R$ 100 e 10 conv.) para uma decisão segura.";
+        } else if (action === "Escalar") {
+            specialistNote = "Performance excelente: escalar com confiança.";
+        } else if (action === "Manter") {
+            specialistNote = "Performance estável: manter vigilância e otimizar funil se o CPL subir.";
+        } else if (action === "Otimizar") {
+            specialistNote = "Atenção: criativo perdendo força. Otimize os pilares críticos ou prepare substituto.";
+        } else {
+            specialistNote = "Performance crítica: considerar pausar ou trocar criativo imediatamente.";
+        }
+
         return {
             score: totalScore,
             pillars: {
@@ -561,7 +574,8 @@ export default function CreativesPage() {
                 volume: volumeReason
             },
             action,
-            color
+            color,
+            specialistNote
         };
     };
 
