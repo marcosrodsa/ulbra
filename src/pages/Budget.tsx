@@ -6,7 +6,7 @@ import { getSupabaseClient } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { Button } from "../components/ui/button";
-import { CalendarIcon, Filter, Layers, DollarSign, Target, TrendingUp, AlertTriangle, CheckCircle } from "lucide-react";
+import { CalendarIcon, Filter, Layers, DollarSign, Target, TrendingUp, AlertTriangle, CheckCircle, RefreshCw } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
 import { Calendar } from "../components/ui/calendar";
 import { normalizeText, cn } from "../lib/utils";
@@ -86,7 +86,7 @@ export default function BudgetPage() {
   const budgetDataQuery = useQuery({
     queryKey,
     queryFn: async () => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       
       if (!client) return { weeklyRows: [], dailyRows: [], performanceLeads: 0, performanceSpend: 0, plannedTotal: 0, spendTotal: 0 } as any;
 
       // 1. Fetch Weekly Budget (metas)
@@ -294,7 +294,7 @@ export default function BudgetPage() {
     }
   });
 
-  const { data, isLoading, error } = budgetDataQuery;
+  const { data, isLoading, isFetching, error, refetch } = budgetDataQuery;
   const kpis = data?.kpis;
 
   const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -411,11 +411,24 @@ export default function BudgetPage() {
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6 p-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Controle de Budget</h1>
-        <p className="text-sm text-muted-foreground">
-          Visão executiva de orçado vs realizado (mês, unidade, curso e plataforma).
-        </p>
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight">Controle de Budget</h1>
+          <p className="text-sm text-muted-foreground">
+            Visão executiva de orçado vs realizado (mês, unidade, curso e plataforma).
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            refetch();
+          }}
+          disabled={isFetching}
+        >
+          <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
+          Atualizar
+        </Button>
       </header>
 
       {/* Filtros em destaque */}

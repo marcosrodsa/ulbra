@@ -12,7 +12,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     const { user, role, isLoading } = useAuth();
     const location = useLocation();
 
-    if (isLoading) {
+    if (isLoading || (user && role === null)) {
         return (
             <div className="min-h-svh w-full flex items-center justify-center bg-slate-950">
                 <Loader2 className="h-8 w-8 animate-spin text-indigo-500" />

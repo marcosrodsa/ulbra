@@ -557,21 +557,91 @@ export function CreativeInsightsModal({
                         </TabsList>
 
                         <TabsContent value="analysis" className="space-y-4 mt-4">
-                            {assets && assets.creative_type === "VIDEO" && (assets.hook_rate || assets.hold_rate) && (
-                                <div className="grid grid-cols-2 gap-4 p-3 bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800 rounded-lg">
+                            {assets && (assets.hook_rate || assets.hold_rate) && (
+                                <div className="grid grid-cols-2 gap-4 p-3 bg-muted/30 border border-border/50 rounded-lg">
                                     <div className="space-y-1">
-                                        <p className="text-[10px] text-purple-600 dark:text-purple-400 font-bold uppercase">Hook Rate (3s)</p>
-                                        <div className="flex items-baseline gap-2">
-                                            <span className="text-xl font-bold">{assets.hook_rate?.toFixed(1)}%</span>
-                                            <span className="text-[10px] text-muted-foreground italic">ideal &gt; 25% (Vídeo)</span>
-                                        </div>
+                                        <p className="text-[10px] text-muted-foreground font-bold uppercase">Hook Rate (3s)</p>
+                                        <TooltipProvider>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <div className="flex items-baseline gap-2 cursor-help">
+                                                        <span className={cn(
+                                                            "text-xl font-bold transition-colors",
+                                                            !assets.hook_rate ? "text-muted-foreground" :
+                                                                ((assets.creative_type?.toUpperCase().includes("VIDEO") || assets.creative_type?.toUpperCase().includes("VÍDEO")) ?
+                                                                    (assets.hook_rate > 25 ? "text-emerald-500" : assets.hook_rate >= 15 ? "text-amber-600" : "text-red-500") :
+                                                                    (assets.hook_rate > 1.0 ? "text-emerald-500" : assets.hook_rate >= 0.5 ? "text-amber-600" : "text-red-500"))
+                                                        )}>
+                                                            {assets.hook_rate?.toFixed(1)}%
+                                                        </span>
+                                                        <span className="text-[10px] text-muted-foreground italic border-b border-dotted">ver benchmarks</span>
+                                                    </div>
+                                                </TooltipTrigger>
+                                                <TooltipContent side="top" className="p-0 overflow-hidden border border-border shadow-xl">
+                                                    <div className="bg-popover text-popover-foreground w-[220px]">
+                                                        <div className="p-3 border-b border-border/50">
+                                                            <p className="font-bold text-[12px]">Hook {(assets.creative_type?.toUpperCase().includes("VIDEO") || assets.creative_type?.toUpperCase().includes("VÍDEO")) ? "Vídeo" : "Imagem"} (Meta {(assets.creative_type?.toUpperCase().includes("VIDEO") || assets.creative_type?.toUpperCase().includes("VÍDEO")) ? "30" : "1.0"}%)</p>
+                                                        </div>
+                                                        <div className="p-2 space-y-1 bg-muted/20">
+                                                            <div className="flex justify-between items-center px-2 py-1.5 rounded-sm">
+                                                                <span className="text-[11px] text-muted-foreground">{(assets.creative_type?.toUpperCase().includes("VIDEO") || assets.creative_type?.toUpperCase().includes("VÍDEO")) ? "< 15%" : "< 0.5%"}</span>
+                                                                <span className="text-[11px] font-black text-rose-500">0-50 pts</span>
+                                                            </div>
+                                                            <div className="flex justify-between items-center px-2 py-1.5 rounded-sm">
+                                                                <span className="text-[11px] text-muted-foreground">{(assets.creative_type?.toUpperCase().includes("VIDEO") || assets.creative_type?.toUpperCase().includes("VÍDEO")) ? "15% - 25%" : "0.5% - 1.0%"}</span>
+                                                                <span className="text-[11px] font-black text-amber-600">50-80 pts</span>
+                                                            </div>
+                                                            <div className="flex justify-between items-center px-2 py-1.5 rounded-sm">
+                                                                <span className="text-[11px] text-muted-foreground">{(assets.creative_type?.toUpperCase().includes("VIDEO") || assets.creative_type?.toUpperCase().includes("VÍDEO")) ? "> 25%" : "> 1.0%"}</span>
+                                                                <span className="text-[11px] font-black text-emerald-500">80-100 pts</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
                                     </div>
                                     <div className="space-y-1">
-                                        <p className="text-[10px] text-purple-600 dark:text-purple-400 font-bold uppercase">Hold Rate (100%)</p>
-                                        <div className="flex items-baseline gap-2">
-                                            <span className="text-xl font-bold">{assets.hold_rate?.toFixed(1)}%</span>
-                                            <span className="text-[10px] text-muted-foreground italic">ideal &gt; 30% (Vídeo)</span>
-                                        </div>
+                                        <p className="text-[10px] text-muted-foreground font-bold uppercase">Hold Rate (15s+)</p>
+                                        <TooltipProvider>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <div className="flex items-baseline gap-2 cursor-help">
+                                                        <span className={cn(
+                                                            "text-xl font-bold transition-colors",
+                                                            !assets.hold_rate ? "text-muted-foreground" :
+                                                                ((assets.creative_type?.toUpperCase().includes("VIDEO") || assets.creative_type?.toUpperCase().includes("VÍDEO")) ?
+                                                                    (assets.hold_rate > 30 ? "text-emerald-500" : assets.hold_rate >= 20 ? "text-amber-600" : "text-red-500") :
+                                                                    (assets.hold_rate > 85 ? "text-emerald-500" : assets.hold_rate >= 60 ? "text-amber-600" : "text-red-500"))
+                                                        )}>
+                                                            {assets.hold_rate?.toFixed(1)}%
+                                                        </span>
+                                                        <span className="text-[10px] text-muted-foreground italic border-b border-dotted">ver benchmarks</span>
+                                                    </div>
+                                                </TooltipTrigger>
+                                                <TooltipContent side="top" className="p-0 overflow-hidden border border-border shadow-xl">
+                                                    <div className="bg-popover text-popover-foreground w-[220px]">
+                                                        <div className="p-3 border-b border-border/50">
+                                                            <p className="font-bold text-[12px]">Hold {(assets.creative_type?.toUpperCase().includes("VIDEO") || assets.creative_type?.toUpperCase().includes("VÍDEO")) ? "Vídeo" : "Imagem"} (Meta {(assets.creative_type?.toUpperCase().includes("VIDEO") || assets.creative_type?.toUpperCase().includes("VÍDEO")) ? "40" : "85"}%)</p>
+                                                        </div>
+                                                        <div className="p-2 space-y-1 bg-muted/20">
+                                                            <div className="flex justify-between items-center px-2 py-1.5 rounded-sm">
+                                                                <span className="text-[11px] text-muted-foreground">{(assets.creative_type?.toUpperCase().includes("VIDEO") || assets.creative_type?.toUpperCase().includes("VÍDEO")) ? "< 20%" : "< 60%"}</span>
+                                                                <span className="text-[11px] font-black text-rose-500">0-50 pts</span>
+                                                            </div>
+                                                            <div className="flex justify-between items-center px-2 py-1.5 rounded-sm">
+                                                                <span className="text-[11px] text-muted-foreground">{(assets.creative_type?.toUpperCase().includes("VIDEO") || assets.creative_type?.toUpperCase().includes("VÍDEO")) ? "20% - 30%" : "60% - 85%"}</span>
+                                                                <span className="text-[11px] font-black text-amber-600">50-80 pts</span>
+                                                            </div>
+                                                            <div className="flex justify-between items-center px-2 py-1.5 rounded-sm">
+                                                                <span className="text-[11px] text-muted-foreground">{(assets.creative_type?.toUpperCase().includes("VIDEO") || assets.creative_type?.toUpperCase().includes("VÍDEO")) ? "> 30%" : "> 85%"}</span>
+                                                                <span className="text-[11px] font-black text-emerald-500">80-100 pts</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
                                     </div>
                                 </div>
                             )}

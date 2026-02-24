@@ -632,7 +632,7 @@ export default function CreativesPage() {
 
 
     // Fetch creatives
-    const { data, isLoading, refetch } = useQuery({
+    const { data, isLoading, isFetching, refetch } = useQuery({
         queryKey: ["creatives", dateRange.start.toISOString(), dateRange.end.toISOString(), unidade, curso],
         queryFn: async () => {
             let query = supabase
@@ -1049,8 +1049,13 @@ export default function CreativesPage() {
                     </h1>
                     <p className="text-muted-foreground">Análise de performance por criativo (Meta Ads)</p>
                 </div>
-                <Button variant="outline" size="sm" onClick={() => refetch()}>
-                    <RefreshCw className="h-4 w-4 mr-2" />
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => refetch()}
+                    disabled={isFetching}
+                >
+                    <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
                     Atualizar
                 </Button>
             </div>

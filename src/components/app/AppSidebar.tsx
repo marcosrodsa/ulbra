@@ -51,13 +51,13 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className={collapsed ? "w-14" : "w-80"}>
       <SidebarHeader className="gap-2 relative">
         <div className={`flex items-center justify-between py-4 ${collapsed ? 'px-0 justify-center' : 'px-2'}`}>
-          {!collapsed ? (
-            <>
+          <NavLink to="/" className="transition-opacity hover:opacity-80">
+            {!collapsed ? (
               <img src="/university-logo.png" alt="Logo" className="h-12 w-auto object-contain" />
-            </>
-          ) : (
-            <img src="/ulbra-logo-icon.png" alt="Logo" className="w-10 h-10 object-contain" />
-          )}
+            ) : (
+              <img src="/ulbra-logo-icon.png" alt="Logo" className="w-10 h-10 object-contain" />
+            )}
+          </NavLink>
         </div>
       </SidebarHeader>
 

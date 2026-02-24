@@ -472,15 +472,81 @@ export function CreativeTable({
                                             </TableCell>
 
                                             <TableCell className="p-2 text-right">
-                                                <div className="font-mono text-[11px] font-bold">
-                                                    {(row.hook_rate !== null && row.hook_rate !== undefined) ? `${row.hook_rate}%` : "-"}
-                                                </div>
+                                                <TooltipProvider>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <div className={cn(
+                                                                "font-mono text-[11px] font-bold cursor-help border-b border-dotted transition-colors",
+                                                                !row.hook_rate ? "text-muted-foreground" :
+                                                                    ((row.creative_type?.toUpperCase().includes("VIDEO") || row.creative_type?.toUpperCase().includes("VÍDEO")) ?
+                                                                        (row.hook_rate > 25 ? "text-emerald-500" : row.hook_rate >= 15 ? "text-amber-600" : "text-red-500") :
+                                                                        (row.hook_rate > 1.0 ? "text-emerald-500" : row.hook_rate >= 0.5 ? "text-amber-600" : "text-red-500"))
+                                                            )}>
+                                                                {(row.hook_rate !== null && row.hook_rate !== undefined) ? `${row.hook_rate}%` : "-"}
+                                                            </div>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent side="top" className="p-0 overflow-hidden border border-border shadow-xl">
+                                                            <div className="bg-popover text-popover-foreground w-[220px]">
+                                                                <div className="p-3 border-b border-border/50">
+                                                                    <p className="font-bold text-[12px]">Hook {(row.creative_type?.toUpperCase().includes("VIDEO") || row.creative_type?.toUpperCase().includes("VÍDEO")) ? "Vídeo" : "Imagem"} (Meta {(row.creative_type?.toUpperCase().includes("VIDEO") || row.creative_type?.toUpperCase().includes("VÍDEO")) ? "30" : "1.0"}%)</p>
+                                                                </div>
+                                                                <div className="p-2 space-y-1 bg-muted/20">
+                                                                    <div className="flex justify-between items-center px-2 py-1.5 rounded-sm hover:bg-muted transition-colors">
+                                                                        <span className="text-[11px] text-muted-foreground font-medium">{(row.creative_type?.toUpperCase().includes("VIDEO") || row.creative_type?.toUpperCase().includes("VÍDEO")) ? "< 15%" : "< 0.5%"}</span>
+                                                                        <span className="text-[11px] font-black text-rose-500">0-50 pts</span>
+                                                                    </div>
+                                                                    <div className="flex justify-between items-center px-2 py-1.5 rounded-sm hover:bg-muted transition-colors">
+                                                                        <span className="text-[11px] text-muted-foreground font-medium">{(row.creative_type?.toUpperCase().includes("VIDEO") || row.creative_type?.toUpperCase().includes("VÍDEO")) ? "15% - 25%" : "0.5% - 1.0%"}</span>
+                                                                        <span className="text-[11px] font-black text-amber-600">50-80 pts</span>
+                                                                    </div>
+                                                                    <div className="flex justify-between items-center px-2 py-1.5 rounded-sm hover:bg-muted transition-colors">
+                                                                        <span className="text-[11px] text-muted-foreground font-medium">{(row.creative_type?.toUpperCase().includes("VIDEO") || row.creative_type?.toUpperCase().includes("VÍDEO")) ? "> 25%" : "> 1.0%"}</span>
+                                                                        <span className="text-[11px] font-black text-emerald-500">80-100 pts</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                </TooltipProvider>
                                             </TableCell>
 
                                             <TableCell className="p-2 text-right">
-                                                <div className="font-mono text-[11px] font-bold">
-                                                    {(row.hold_rate !== null && row.hold_rate !== undefined) ? `${row.hold_rate}%` : "-"}
-                                                </div>
+                                                <TooltipProvider>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <div className={cn(
+                                                                "font-mono text-[11px] font-bold cursor-help border-b border-dotted transition-colors",
+                                                                !row.hold_rate ? "text-muted-foreground" :
+                                                                    ((row.creative_type?.toUpperCase().includes("VIDEO") || row.creative_type?.toUpperCase().includes("VÍDEO")) ?
+                                                                        (row.hold_rate > 30 ? "text-emerald-500" : row.hold_rate >= 20 ? "text-amber-600" : "text-red-500") :
+                                                                        (row.hold_rate > 85 ? "text-emerald-500" : row.hold_rate >= 60 ? "text-amber-600" : "text-red-500"))
+                                                            )}>
+                                                                {(row.hold_rate !== null && row.hold_rate !== undefined) ? `${row.hold_rate}%` : "-"}
+                                                            </div>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent side="top" className="p-0 overflow-hidden border border-border shadow-xl">
+                                                            <div className="bg-popover text-popover-foreground w-[220px]">
+                                                                <div className="p-3 border-b border-border/50">
+                                                                    <p className="font-bold text-[12px]">Hold {(row.creative_type?.toUpperCase().includes("VIDEO") || row.creative_type?.toUpperCase().includes("VÍDEO")) ? "Vídeo" : "Imagem"} (Meta {(row.creative_type?.toUpperCase().includes("VIDEO") || row.creative_type?.toUpperCase().includes("VÍDEO")) ? "40" : "85"}%)</p>
+                                                                </div>
+                                                                <div className="p-2 space-y-1 bg-muted/20">
+                                                                    <div className="flex justify-between items-center px-2 py-1.5 rounded-sm hover:bg-muted transition-colors">
+                                                                        <span className="text-[11px] text-muted-foreground font-medium">{(row.creative_type?.toUpperCase().includes("VIDEO") || row.creative_type?.toUpperCase().includes("VÍDEO")) ? "< 20%" : "< 60%"}</span>
+                                                                        <span className="text-[11px] font-black text-rose-500">0-50 pts</span>
+                                                                    </div>
+                                                                    <div className="flex justify-between items-center px-2 py-1.5 rounded-sm hover:bg-muted transition-colors">
+                                                                        <span className="text-[11px] text-muted-foreground font-medium">{(row.creative_type?.toUpperCase().includes("VIDEO") || row.creative_type?.toUpperCase().includes("VÍDEO")) ? "20% - 30%" : "60% - 85%"}</span>
+                                                                        <span className="text-[11px] font-black text-amber-600">50-80 pts</span>
+                                                                    </div>
+                                                                    <div className="flex justify-between items-center px-2 py-1.5 rounded-sm hover:bg-muted transition-colors">
+                                                                        <span className="text-[11px] text-muted-foreground font-medium">{(row.creative_type?.toUpperCase().includes("VIDEO") || row.creative_type?.toUpperCase().includes("VÍDEO")) ? "> 30%" : "> 85%"}</span>
+                                                                        <span className="text-[11px] font-black text-emerald-500">80-100 pts</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                </TooltipProvider>
                                             </TableCell>
 
                                             <TableCell className="p-2 text-right text-muted-foreground font-mono text-[12px]">
