@@ -1062,7 +1062,7 @@ export default function CreativesPage() {
 
             {/* Mobile Filters Toggle */}
             {!isFiltersOpen && (
-                <div className="sm:hidden mb-2">
+                <div className="lg:hidden mb-2">
                     <Button
                         variant="outline"
                         className="w-full flex justify-between items-center shadow-sm"
@@ -1151,7 +1151,7 @@ export default function CreativesPage() {
                     </div>
 
                     {/* Unidade */}
-                    <div className="space-y-1.5 min-w-[160px] flex-1">
+                    <div className="space-y-1.5 w-full md:w-[180px]">
                         <label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
                             <Building2 className="h-3.5 w-3.5" />
                             Unidade
@@ -1170,7 +1170,7 @@ export default function CreativesPage() {
                     </div>
 
                     {/* Curso */}
-                    <div className="space-y-1.5 min-w-[160px] flex-1">
+                    <div className="space-y-1.5 w-full md:w-[180px]">
                         <label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
                             <GraduationCap className="h-3.5 w-3.5" />
                             Curso
@@ -1189,7 +1189,7 @@ export default function CreativesPage() {
                     </div>
 
                     {/* Formato */}
-                    <div className="space-y-1.5 min-w-[160px] flex-1">
+                    <div className="space-y-1.5 w-full md:w-[180px]">
                         <label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
                             <Image className="h-3.5 w-3.5" />
                             Formato
@@ -1208,7 +1208,7 @@ export default function CreativesPage() {
                     </div>
 
                     {/* Toggles Group */}
-                    <div className="space-y-3 flex flex-col justify-end pb-1 w-full lg:w-auto mt-2 lg:mt-0 lg:ml-auto">
+                    <div className="flex flex-col justify-end pb-1 w-full lg:w-auto lg:ml-auto">
                         <div className="flex items-center justify-between w-full lg:w-auto gap-x-6 gap-y-2">
                             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                                 {/* Branding Toggle */}
