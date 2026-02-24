@@ -168,37 +168,37 @@ export function CreativeTable({
                     <Table>
                         <TableHeader>
                             <TableRow className="hover:bg-transparent text-[13px]">
-                                <TableHead className="w-[280px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("campaign_name")}>
-                                    <span className="flex items-center text-[13px]">Campanha {getSortIcon("campaign_name")}</span>
+                                <TableHead className="w-[140px] cursor-pointer px-1.5 py-1.5 hover:bg-muted/50 transition-colors" onClick={() => onSort("campaign_name")}>
+                                    <span className="flex items-center text-[10px] xl:text-[13px] tracking-tighter">Campanha {getSortIcon("campaign_name")}</span>
                                 </TableHead>
 
-                                <TableHead className="w-[240px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("ad_name")}>
-                                    <span className="flex items-center text-[13px]">Criativo {getSortIcon("ad_name")}</span>
+                                <TableHead className="w-[160px] cursor-pointer px-1.5 py-1.5 hover:bg-muted/50 transition-colors" onClick={() => onSort("ad_name")}>
+                                    <span className="flex items-center text-[10px] xl:text-[13px] tracking-tighter">Criativo {getSortIcon("ad_name")}</span>
                                 </TableHead>
 
-                                <TableHead className="w-[120px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("unidade")}>
-                                    <span className="flex items-center text-[13px]">Unidade {getSortIcon("unidade")}</span>
+                                <TableHead className="w-[80px] cursor-pointer px-1.5 py-1.5 hover:bg-muted/50 transition-colors" onClick={() => onSort("unidade")}>
+                                    <span className="flex items-center text-[10px] xl:text-[13px] tracking-tighter">Unidade {getSortIcon("unidade")}</span>
                                 </TableHead>
 
-                                <TableHead className="text-right w-[70px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("ctr")}>
-                                    <span className="flex items-center justify-end text-[13px]">CTR {getSortIcon("ctr")}</span>
+                                <TableHead className="text-right w-[60px] cursor-pointer px-1 py-1.5 hover:bg-muted/50 transition-colors" onClick={() => onSort("ctr")}>
+                                    <span className="flex items-center justify-end text-[11px] xl:text-[13px] tracking-tighter">CTR {getSortIcon("ctr")}</span>
                                 </TableHead>
 
-                                <TableHead className="text-right w-[80px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("cpm")}>
-                                    <span className="flex items-center justify-end text-[13px]">CPM {getSortIcon("cpm")}</span>
+                                <TableHead className="text-right w-[70px] cursor-pointer px-1 py-1.5 hover:bg-muted/50 transition-colors" onClick={() => onSort("cpm")}>
+                                    <span className="flex items-center justify-end text-[11px] xl:text-[13px] tracking-tighter">CPM {getSortIcon("cpm")}</span>
                                 </TableHead>
 
-                                <TableHead className="text-right w-[80px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("cpl")}>
-                                    <span className="flex items-center justify-end text-[13px]">CPL {getSortIcon("cpl")}</span>
+                                <TableHead className="text-right w-[70px] cursor-pointer px-1 py-1.5 hover:bg-muted/50 transition-colors" onClick={() => onSort("cpl")}>
+                                    <span className="flex items-center justify-end text-[11px] xl:text-[13px] tracking-tighter">CPL {getSortIcon("cpl")}</span>
                                 </TableHead>
 
-                                <TableHead className="text-right w-[70px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("conversoes")}>
-                                    <span className="flex items-center justify-end text-[13px]">Conv. {getSortIcon("conversoes")}</span>
+                                <TableHead className="text-right w-[60px] cursor-pointer px-1 py-1.5 hover:bg-muted/50 transition-colors" onClick={() => onSort("conversoes")}>
+                                    <span className="flex items-center justify-end text-[11px] xl:text-[13px] tracking-tighter">Conv. {getSortIcon("conversoes")}</span>
                                 </TableHead>
 
-                                <TableHead className="text-right w-[80px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("reach")}>
+                                <TableHead className="text-right w-[65px] cursor-pointer px-1 py-1.5 hover:bg-muted/50 transition-colors" onClick={() => onSort("reach")}>
                                     <div className="flex flex-col items-end group">
-                                        <span className="flex items-center text-[12px]">Reach/Freq {getSortIcon("reach")}</span>
+                                        <span className="flex items-center text-[10px] xl:text-[12px] tracking-tighter">Reach/Freq {getSortIcon("reach")}</span>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
                                                 <span className="text-[9px] text-muted-foreground border-b border-dotted cursor-help">Alcance/Saturação</span>
@@ -211,9 +211,9 @@ export function CreativeTable({
                                     </div>
                                 </TableHead>
 
-                                <TableHead className="text-right w-[80px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("hook_rate")}>
+                                <TableHead className="text-right w-[65px] cursor-pointer px-1 py-1.5 hover:bg-muted/50 transition-colors" onClick={() => onSort("hook_rate")}>
                                     <div className="flex flex-col items-end group">
-                                        <span className="flex items-center text-[12px]">Hook % {getSortIcon("hook_rate")}</span>
+                                        <span className="flex items-center text-[10px] xl:text-[12px] tracking-tighter">Hook % {getSortIcon("hook_rate")}</span>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
                                                 <span className="text-[9px] text-muted-foreground border-b border-dotted cursor-help">Parada do Dedo</span>
@@ -226,9 +226,9 @@ export function CreativeTable({
                                     </div>
                                 </TableHead>
 
-                                <TableHead className="text-right w-[80px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("hold_rate")}>
+                                <TableHead className="text-right w-[65px] cursor-pointer px-1 py-1.5 hover:bg-muted/50 transition-colors" onClick={() => onSort("hold_rate")}>
                                     <div className="flex flex-col items-end group">
-                                        <span className="flex items-center text-[12px]">Hold % {getSortIcon("hold_rate")}</span>
+                                        <span className="flex items-center text-[10px] xl:text-[12px] tracking-tighter">Hold % {getSortIcon("hold_rate")}</span>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
                                                 <span className="text-[9px] text-muted-foreground border-b border-dotted cursor-help">Retenção</span>
@@ -242,13 +242,13 @@ export function CreativeTable({
                                     </div>
                                 </TableHead>
 
-                                <TableHead className="text-right w-[90px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("investimento")}>
-                                    <span className="flex items-center justify-end text-[13px]">Invest. {getSortIcon("investimento")}</span>
+                                <TableHead className="text-right w-[70px] cursor-pointer px-1 py-1.5 hover:bg-muted/50 transition-colors" onClick={() => onSort("investimento")}>
+                                    <span className="flex items-center justify-end text-[10px] xl:text-[13px] tracking-tighter">Invest. {getSortIcon("investimento")}</span>
                                 </TableHead>
 
-                                <TableHead className="w-[120px] p-2 text-center text-[13px]">Histórico CPL</TableHead>
+                                <TableHead className="w-[75px] px-1 py-1.5 text-center text-[10px] xl:text-[13px] tracking-tighter">Histórico CPL</TableHead>
 
-                                <TableHead className="text-center w-[120px] cursor-pointer p-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("status")}>
+                                <TableHead className="text-center w-[100px] cursor-pointer px-1 py-2 hover:bg-muted/50 transition-colors" onClick={() => onSort("status")}>
                                     <div className="flex items-center justify-center gap-1">
                                         <span className="text-[13px]">Saúde Senior {getSortIcon("status")}</span>
                                         <Tooltip>
@@ -319,8 +319,8 @@ export function CreativeTable({
                                     </div>
                                 </TableHead>
 
-                                <TableHead className="w-[60px] text-center p-2 text-[13px]" onClick={() => onSort("effective_status")}>Status</TableHead>
-                                <TableHead className="w-[40px] text-center p-2 text-[13px]">
+                                <TableHead className="w-[50px] text-center px-1 py-2 text-[12px]" onClick={() => onSort("effective_status")}>Status</TableHead>
+                                <TableHead className="w-[30px] text-center px-1 py-2 text-[12px]">
                                     <TooltipProvider>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
@@ -341,7 +341,7 @@ export function CreativeTable({
                         {isLoading ? (
                             <TableSkeleton columns={15} rows={5} />
                         ) : (
-                            <TableBody>
+                            <TableBody className="text-[12px] xl:text-[13px]">
                                 {paginatedData.length === 0 ? (
                                     <TableRow>
                                         <TableCell colSpan={15} className="h-24 text-center">
@@ -351,11 +351,11 @@ export function CreativeTable({
                                 ) : (
                                     paginatedData.map((row) => (
                                         <TableRow key={row.ad_id} className="group hover:bg-muted/50 text-[13px]">
-                                            <TableCell className="p-2 max-w-[200px]">
+                                            <TableCell className="px-1 py-1.5 max-w-[130px]">
                                                 <TooltipProvider>
                                                     <Tooltip>
                                                         <TooltipTrigger asChild>
-                                                            <div className="text-foreground truncate cursor-help" title={row.campaign_name}>
+                                                            <div className="text-foreground truncate cursor-help text-[11px] xl:text-[12px]" title={row.campaign_name}>
                                                                 {row.campaign_name}
                                                             </div>
                                                         </TooltipTrigger>
@@ -366,9 +366,9 @@ export function CreativeTable({
                                                 </TooltipProvider>
                                             </TableCell>
 
-                                            <TableCell className="p-2 max-w-[240px]">
-                                                <div className="flex gap-2 min-w-0 items-center">
-                                                    <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md border bg-muted group/image">
+                                            <TableCell className="px-1 py-1.5 max-w-[160px]">
+                                                <div className="flex gap-1.5 min-w-0 items-center">
+                                                    <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-md border bg-muted group/image">
                                                         {row.thumbnail_url || row.image_url ? (
                                                             <HoverCard>
                                                                 <HoverCardTrigger asChild>
@@ -405,7 +405,7 @@ export function CreativeTable({
                                                                     rel="noopener noreferrer"
                                                                     className="font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-help"
                                                                 >
-                                                                    <span className="truncate">{row.ad_name || "Sem Nome"}</span>
+                                                                    <span className="truncate text-[11px] xl:text-[12px]">{row.ad_name || "Sem Nome"}</span>
                                                                     <ExternalLink className="h-2.5 w-2.5 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
                                                                 </a>
                                                             </TooltipTrigger>
@@ -427,28 +427,28 @@ export function CreativeTable({
                                                 </div>
                                             </TableCell>
 
-                                            <TableCell className="p-2 text-muted-foreground max-w-[120px]">
+                                            <TableCell className="px-1 py-1.5 text-muted-foreground max-w-[80px]">
                                                 <div className="flex flex-col min-w-0" title={`${row.unidade} - ${row.curso}`}>
-                                                    <div className="font-medium text-foreground leading-tight text-[12px] truncate">{row.unidade}</div>
-                                                    <div className="text-[11px] leading-tight opacity-80 truncate">{row.curso}</div>
+                                                    <div className="font-medium text-foreground leading-tight text-[11px] xl:text-[12px] truncate">{row.unidade}</div>
+                                                    <div className="text-[10px] leading-tight opacity-80 truncate">{row.curso}</div>
                                                 </div>
                                             </TableCell>
 
-                                            <TableCell className="p-2 text-right">
-                                                <div className={cn("font-medium font-mono text-[12px]", (row.ctr || 0) > 0.015 ? "text-emerald-600" : "")}>
+                                            <TableCell className="px-1 py-2 text-right">
+                                                <div className={cn("font-medium font-mono text-[11px] xl:text-[12px]", (row.ctr || 0) > 0.015 ? "text-emerald-600" : "")}>
                                                     {pct(row.ctr)}
                                                 </div>
                                             </TableCell>
 
-                                            <TableCell className="p-2 text-right">
-                                                <div className="font-medium font-mono text-[12px] text-muted-foreground">
+                                            <TableCell className="px-1 py-2 text-right">
+                                                <div className="font-medium font-mono text-[11px] xl:text-[12px] text-muted-foreground">
                                                     {brl((row.investimento / (row.impressoes || 1)) * 1000)}
                                                 </div>
                                             </TableCell>
 
-                                            <TableCell className="p-2 text-right">
+                                            <TableCell className="px-1 py-2 text-right">
                                                 <div className={cn(
-                                                    "font-medium font-mono text-[12px]",
+                                                    "font-medium font-mono text-[11px] xl:text-[12px]",
                                                     !row.cpl ? "text-muted-foreground" :
                                                         avgCPL && row.cpl <= avgCPL ? "text-emerald-600" :
                                                             avgCPL && row.cpl <= avgCPL * 1.3 ? "text-amber-500" :
@@ -458,25 +458,25 @@ export function CreativeTable({
                                                 </div>
                                             </TableCell>
 
-                                            <TableCell className="p-2 text-right">
-                                                <div className="font-medium font-mono text-[12px]">{row.conversoes}</div>
+                                            <TableCell className="px-1 py-2 text-right">
+                                                <div className="font-medium font-mono text-[11px] xl:text-[12px]">{row.conversoes}</div>
                                             </TableCell>
 
-                                            <TableCell className="p-2 text-right">
+                                            <TableCell className="px-1 py-2 text-right">
                                                 <div className="flex flex-col items-end">
-                                                    <span className="font-mono text-[11px] font-medium">{row.reach?.toLocaleString() || "-"}</span>
+                                                    <span className="font-mono text-[10px] xl:text-[11px] font-medium">{row.reach?.toLocaleString() || "-"}</span>
                                                     <Badge variant="outline" className="px-1 py-0 h-3 text-[9px] border-slate-200 text-slate-500">
                                                         {row.frequency?.toFixed(2) || "1.00"}x
                                                     </Badge>
                                                 </div>
                                             </TableCell>
 
-                                            <TableCell className="p-2 text-right">
+                                            <TableCell className="px-0.5 py-1.5 text-right">
                                                 <TooltipProvider>
                                                     <Tooltip>
                                                         <TooltipTrigger asChild>
                                                             <div className={cn(
-                                                                "font-mono text-[11px] font-bold cursor-help border-b border-dotted transition-colors",
+                                                                "font-mono text-[10px] xl:text-[11px] font-bold cursor-help border-b border-dotted transition-colors",
                                                                 !row.hook_rate ? "text-muted-foreground" :
                                                                     ((row.creative_type?.toUpperCase().includes("VIDEO") || row.creative_type?.toUpperCase().includes("VÍDEO")) ?
                                                                         (row.hook_rate > 25 ? "text-emerald-500" : row.hook_rate >= 15 ? "text-amber-600" : "text-red-500") :
@@ -510,12 +510,12 @@ export function CreativeTable({
                                                 </TooltipProvider>
                                             </TableCell>
 
-                                            <TableCell className="p-2 text-right">
+                                            <TableCell className="px-1 py-2 text-right">
                                                 <TooltipProvider>
                                                     <Tooltip>
                                                         <TooltipTrigger asChild>
                                                             <div className={cn(
-                                                                "font-mono text-[11px] font-bold cursor-help border-b border-dotted transition-colors",
+                                                                "font-mono text-[10px] xl:text-[11px] font-bold cursor-help border-b border-dotted transition-colors",
                                                                 !row.hold_rate ? "text-muted-foreground" :
                                                                     ((row.creative_type?.toUpperCase().includes("VIDEO") || row.creative_type?.toUpperCase().includes("VÍDEO")) ?
                                                                         (row.hold_rate > 30 ? "text-emerald-500" : row.hold_rate >= 20 ? "text-amber-600" : "text-red-500") :
@@ -549,31 +549,32 @@ export function CreativeTable({
                                                 </TooltipProvider>
                                             </TableCell>
 
-                                            <TableCell className="p-2 text-right text-muted-foreground font-mono text-[12px]">
+                                            <TableCell className="px-0.5 py-1.5 text-right text-muted-foreground font-mono text-[10px] xl:text-[11px] whitespace-nowrap">
                                                 {brl(row.investimento)}
                                             </TableCell>
 
-                                            <TableCell className="p-2 w-[120px]">
+                                            <TableCell className="px-0.5 py-1.5 w-[75px] xl:w-[90px]">
                                                 <CplSparkline
                                                     data={row.dailyHistory || []}
                                                     avgCpl={avgCPL || 0}
-                                                    width={100}
-                                                    height={32}
+                                                    width={60}
+                                                    height={28}
                                                 />
                                             </TableCell>
 
-                                            <TableCell className="p-2 text-center">
+                                            <TableCell className="px-0.5 py-1.5 text-center">
                                                 <HoverCard openDelay={200} closeDelay={100}>
                                                     <HoverCardTrigger asChild>
                                                         <div className="flex flex-col items-center gap-1.5 cursor-help group">
                                                             <div className="relative flex items-center justify-center">
-                                                                <svg className="w-10 h-10 transform -rotate-90">
+                                                                <svg className="w-8 h-8 xl:w-10 xl:h-10 transform -rotate-90">
                                                                     <circle
                                                                         cx="20" cy="20" r="16"
                                                                         stroke="currentColor"
                                                                         strokeWidth="3.5"
                                                                         fill="transparent"
                                                                         className="text-muted/20"
+                                                                        style={{ transform: 'scale(0.8)', transformOrigin: 'center' }}
                                                                     />
                                                                     <circle
                                                                         cx="20" cy="20" r="16"
@@ -590,12 +591,13 @@ export function CreativeTable({
                                                                                     row.healthScore?.color === 'amber' ? "text-amber-500" :
                                                                                         row.healthScore?.color === 'red' ? "text-red-500" : "text-blue-500"
                                                                         )}
+                                                                        style={{ transform: 'scale(0.8)', transformOrigin: 'center' }}
                                                                     />
                                                                 </svg>
-                                                                <span className="absolute text-[10px] font-bold">{row.healthScore?.score}</span>
+                                                                <span className="absolute text-[9px] xl:text-[10px] font-bold">{row.healthScore?.score}</span>
                                                             </div>
                                                             <Badge className={cn(
-                                                                "text-[9px] px-1.5 py-0 min-w-[70px] justify-center uppercase font-black tracking-tighter shadow-sm",
+                                                                "text-[8px] xl:text-[9px] px-1 py-0 min-w-[60px] xl:min-w-[70px] justify-center uppercase font-black tracking-tighter shadow-sm",
                                                                 row.healthScore?.color === 'emerald' ? "bg-emerald-600 text-white" :
                                                                     row.healthScore?.color === 'emerald-light' ? "bg-emerald-500/80 text-white" :
                                                                         row.healthScore?.color === 'amber' ? "bg-amber-500 text-white" :
@@ -721,7 +723,7 @@ export function CreativeTable({
                                                 </HoverCard>
                                             </TableCell>
 
-                                            <TableCell className="p-2 text-center">
+                                            <TableCell className="px-0.5 py-1.5 text-center">
                                                 <div className="flex items-center justify-center">
                                                     <Switch
                                                         checked={row.effective_status === 'ACTIVE'}
@@ -730,7 +732,7 @@ export function CreativeTable({
                                                 </div>
                                             </TableCell>
 
-                                            <TableCell className="p-2 text-center">
+                                            <TableCell className="px-0.5 py-1.5 text-center">
                                                 {renderAnalysisHover(row, () => onOpenInsights(row))}
                                             </TableCell>
                                         </TableRow>
