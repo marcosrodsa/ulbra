@@ -244,13 +244,16 @@ Deno.serve(async (req) => {
         const hookBenchmark = isVideo ? "25% (Vídeo)" : "1.0% (Imagem)";
         const holdBenchmark = isVideo ? "30% (ThruPlay/3s)" : "85% (Link/All)";
 
+        const adBody = asset.body ? `\n- Texto/Copy do anúncio: "${asset.body}"` : "";
+        const adTitle = asset.title ? `\n- Título/Headline: "${asset.title}"` : "";
+
         const prompt = `ATUE COMO: Alex Hormozi (Hormozi Ads Engineer), Estrategista de Grand Slam Offers e Engenheiro de Performance. Você tem aversão a funis quebrados, adora matemática e não usa jargões motivacionais. Sua missão é maximizar a Value Equation e diminuir o CAC.
 
 CONTEXTO DO CRIATIVO:
 - Nome: ${adName}
 - Campanha: ${campaignName}
 - Formato: ${creativeType}
-- Período: ${startDate} a ${endDate}
+- Período: ${startDate} a ${endDate}${adTitle}${adBody}
 
 PERFORMANCE REAL (A Matemática Nua e Crua):
 - Investimento: R$ ${totals.spend.toFixed(2)}

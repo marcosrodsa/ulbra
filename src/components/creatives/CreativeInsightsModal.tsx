@@ -673,7 +673,7 @@ export function CreativeInsightsModal({
                                 <div className="space-y-4">
                                     <div className="flex items-center gap-2 text-muted-foreground">
                                         <RefreshCw className="h-4 w-4 animate-spin" />
-                                        <span>Gaia está analisando os dados...</span>
+                                        <span>Hormozi está analisando os dados...</span>
                                     </div>
                                     {[1, 2].map((i) => (
                                         <div key={i} className="border rounded-lg p-4 space-y-2">
@@ -689,7 +689,7 @@ export function CreativeInsightsModal({
                                 <div className="space-y-4">
                                     <div className="flex items-center gap-2 text-purple-600">
                                         <RefreshCw className="h-4 w-4 animate-spin" />
-                                        <span>Gaia está analisando com contexto de performance...</span>
+                                        <span>Hormozi está analisando com contexto de performance...</span>
                                     </div>
                                     <div className="border-2 border-purple-200 rounded-lg p-4 space-y-3 bg-purple-50/50">
                                         <Skeleton className="h-6 w-1/2" />
@@ -923,9 +923,9 @@ export function CreativeInsightsModal({
                                             <div className="space-y-2 pl-2 border-l-2 border-slate-100 dark:border-slate-800">
                                                 {/* Visual Description in History */}
                                                 {item.visual_description && (
-                                                    <div className="mb-2 p-2 bg-slate-50 dark:bg-slate-900 rounded text-xs text-slate-600 dark:text-slate-400 border-l-2 border-purple-300">
-                                                        <div className="flex items-center gap-1 mb-1 font-semibold text-purple-600">
-                                                            <Eye className="h-3 w-3" /> Gaia Vision
+                                                    <div className="mb-2 p-2 bg-slate-50 dark:bg-slate-900 rounded text-xs text-slate-600 dark:text-slate-400 border-l-2 border-orange-300">
+                                                        <div className="flex items-center gap-1 mb-1 font-semibold text-orange-500">
+                                                            <Flame className="h-3 w-3" /> Hormozi Vision
                                                         </div>
                                                         <p className="italic text-slate-700 dark:text-slate-300 leading-relaxed">
                                                             "{item.visual_description}"
@@ -934,14 +934,17 @@ export function CreativeInsightsModal({
                                                 )}
 
                                                 {item.is_contextual ? (
-                                                    <div className="text-sm">
+                                                    <div className="text-sm space-y-3">
                                                         <div className="flex items-center gap-2 mb-1">
-                                                            <Badge variant="secondary" className="text-[10px] bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">Análise Contextual</Badge>
+                                                            <Badge variant="secondary" className="text-[10px] bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">Análise Contextual</Badge>
                                                             {item.recommended_action && (
                                                                 <Badge className="text-[10px] uppercase">{item.recommended_action}</Badge>
                                                             )}
                                                         </div>
-                                                        <p className="text-muted-foreground leading-relaxed">{item.why_performs}</p>
+                                                        {item.why_performs && (
+                                                            <p className="text-muted-foreground leading-relaxed">{item.why_performs}</p>
+                                                        )}
+                                                        {/* improvement_suggestions stored via contextual analysis */}
                                                     </div>
                                                 ) : (
                                                     item.insights?.map((ins, idx) => (
