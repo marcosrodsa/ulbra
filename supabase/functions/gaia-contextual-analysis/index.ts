@@ -20,7 +20,7 @@ async function fetchImageAsBase64(url: string): Promise<string | null> {
         const chunkSize = 8192;
         for (let i = 0; i < bytes.length; i += chunkSize) {
             const chunk = bytes.subarray(i, i + chunkSize);
-            binary += String.fromCharCode.apply(null, chunk as any);
+            binary += String.fromCharCode.apply(null, chunk as unknown as number[]);
         }
         return btoa(binary);
     } catch (e) {
@@ -135,7 +135,7 @@ Deno.serve(async (req) => {
         });
 
         // 4. Metrics Aggregation
-        const totals = filteredData.reduce((acc: any, row: any) => {
+        const totals = filteredData.reduce((acc: Record<string, number>, row: Record<string, number | string>) => {
             const imp = row.impressoes || 0;
             const hookRate = row.hook_rate || 0;
             const holdRate = row.hold_rate || 0;
@@ -194,7 +194,7 @@ Deno.serve(async (req) => {
         console.log(`[DEBUG] active regression days: ${dailyData.length}`);
         console.log(`[DEBUG] dailyData CPLs:`, dailyData.map(d => (d.spend / d.convs).toFixed(2)));
 
-        let forecast = { predicted_cpl: null as number | null, trend_direction: "stable", confidence_r2: 0 };
+        const forecast = { predicted_cpl: null as number | null, trend_direction: "stable", confidence_r2: 0 };
         if (dailyData.length >= 5) { // FIX: Match frontend minimum (not 2)
             const x = dailyData.map((_, i) => i + 1);
             const y = dailyData.map(d => d.spend / d.convs);
@@ -244,52 +244,40 @@ Deno.serve(async (req) => {
         const hookBenchmark = isVideo ? "25% (Vídeo)" : "1.0% (Imagem)";
         const holdBenchmark = isVideo ? "30% (ThruPlay/3s)" : "85% (Link/All)";
 
-        const prompt = `ATUE COMO: Gaia, Inteligência Artificial de Performance e Diretora de Criação da Ulbra (Andromeda System).
+        const prompt = `ATUE COMO: Alex Hormozi (Hormozi Ads Engineer), Estrategista de Grand Slam Offers e Engenheiro de Performance. Você tem aversão a funis quebrados, adora matemática e não usa jargões motivacionais. Sua missão é maximizar a Value Equation e diminuir o CAC.
 
 CONTEXTO DO CRIATIVO:
 - Nome: ${adName}
 - Campanha: ${campaignName}
-- Formato: ${creativeType} (Analise conforme o formato)
+- Formato: ${creativeType}
 - Período: ${startDate} a ${endDate}
 
-PERFORMANCE REAL:
+PERFORMANCE REAL (A Matemática Nua e Crua):
 - Investimento: R$ ${totals.spend.toFixed(2)}
 - Impressões: ${totals.impressions}
 - Conversões: ${totals.conversions} (CPA R$ ${cpa ? cpa.toFixed(2) : 'N/A'})
 - Previsão Trend: ${forecast.trend_direction} (CPA Futuro: R$ ${forecast.predicted_cpl ? forecast.predicted_cpl.toFixed(2) : 'N/A'})
 
-SAÚDE DO CRIATIVO (Protocolo Andromeda):
-1. HOOK RATE (Gancho/Parada): ${avgHook}%
-   (Meta: > ${hookBenchmark})
-2. HOLD RATE (Retenção/Interesse): ${avgHold}%
-   (Meta: > ${holdBenchmark})
-   *Nota Técnica: Vídeo usa ThruPlay (15s). Imagem usa proporção de clique no link.*
-3. CTR LINK (Tráfego): ${ctr}%
+SINAIS VITAIS DO CRIATIVO:
+1. HOOK RATE (Atenção 3s): ${avgHook}% (Meta Saudável: > ${hookBenchmark})
+2. HOLD RATE (Retenção 15s): ${avgHold}% (Meta Saudável: > ${holdBenchmark})
+3. CTR LINK: ${ctr}%
 4. FREQUÊNCIA ATUAL: ${currentFreq}x
 
-TABELA DE REFERÊNCIA (Score Andromeda):
-- VÍDEO HOOK (Meta 25%): <15% (Ruim), 15-25% (Médio), >25% (Bom)
-- VÍDEO HOLD (Meta 30%): <20% (Ruim), 20-30% (Médio), >30% (Bom)
-- IMAGEM HOOK (Meta 1.0%): <0.5% (Ruim), 0.5-1.0% (Médio), >1.0% (Bom)
-- IMAGEM HOLD (Meta 85%): <60% (Ruim), 60-85% (Médio), >85% (Bom)
+O FRAMEWORK HORMOZI (Value Equation):
+1. PENSAMENTO DIVERGENTE: Nunca dê uma única solução, pense divergente. Se o Hook Rate estiver baixo, crie pelo menos 3 ganchos magnéticos para testar.
+2. A EQUAÇÃO DE VALOR: Avalie o anúncio por: Dream Outcome (O que eles ganham?) e Perceived Likelihood (Eles acreditam nisso? Use Prova).
+3. "FAST BEATS FREE" (Zero Denominator): Como esse criativo pode mostrar que o resultado será mais rápido e exigirá menos esforço?
+4. ANÁLISE DIRETA: 
+   - Se Hook alto e Hold baixo: "Você comprou a atenção, mas não segurou. Promessa forte, entrega fraca nos primeiros 5 segundos."
+   - Se Hook baixo e Hold alto: "O conteúdo é ouro, mas a vitrine está suja. Troque apenas os 3 primeiros segundos."
+5. REGRAS DE VOCABULÁRIO: NÃO use (hustle, grind, mindset, passion). USE (Value Equation, Grand Slam Offer, Proof beats promise, Starving Crowd).
 
-DIRETRIZES ESTRATÉGICAS:
-1. "A PERGUNTA DE OURO": Das pessoas que pararam (Hook), quantas prendemos por 15s ou levaram pro site (Hold)?
-   - *Resumo Mental*: O Hook é o vitrinista chamando o cliente na rua; o Hold é o vendedor convencendo o cliente a entrar na loja.
-   - Se Hook alto e Hold baixo: "Clickbait" ou quebra de expectativa. Visual bom, conteúdo fraco.
-   - Se Hook baixo e Hold alto: "Conteúdo Sênior". Capa ruim, mas quem entra, fica. (Melhorar Thumb).
-2. APRENDIZADO vs RESULTADO:
-   - Se Impressões < 2000 ou Conversões < 3: Declare status "EM APRENDIZADO". Recomende "AGUARDAR" e não pausar.
-3. FADIGA:
-   - Se Freq > 2.5x E Hook estiver baixo/caindo: Declare "FADIGA VISUAL".
-4. NOMENCLATURA:
-   - Se vir tags como [C1], entenda como Topo de Funil (foco em Hook). Se [C3], Fundo (foco em CPA).
-
-Retorne EXCLUSIVAMENTE um JSON:
+Retorne EXCLUSIVAMENTE um JSON rígido neste formato, garantindo que o tom do Alex Hormozi transpareça nos textos:
 {
-  "visual_description": "Descreva o que vê (cores, elementos, copy)...",
-  "why_performs": "Explique o sucesso/fracasso correlacionando Hook (Atenção) vs Hold (Retenção)...",
-  "improvement_suggestions": ["Sugestão 1 (Visual/Capa)", "Sugestão 2 (Conteúdo/Copy)", "Sugestão 3 (Estratégica)"],
+  "visual_description": "Descreva o que vê objetivamente...",
+  "why_performs": "Explique o diagnóstico de performance focando na falha ou vitória da Equação de Valor e na matemática (Hook vs Hold)...",
+  "improvement_suggestions": ["1. [Ângulo Divergente A]", "2. [Ângulo Divergente B]", "3. [Solução Estrutural (Time Delay/Effort)]"],
   "fatigue_risk": "low"|"medium"|"high",
   "recommended_action": "scale"|"pause"|"iterate"|"test",
   "confidence_score": 0.0 a 1.0
@@ -297,7 +285,7 @@ Retorne EXCLUSIVAMENTE um JSON:
 
         // 6. Gemini Fallback Execution
         const MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
-        async function fetchWithFallback(parts: any[]) {
+        async function fetchWithFallback(parts: Record<string, unknown>[]) {
             let lastErr = null;
             for (const key of apiKeys) {
                 for (const model of MODELS) {
@@ -310,13 +298,13 @@ Retorne EXCLUSIVAMENTE um JSON:
                         if (r.status === 429) continue;
                         if (!r.ok) throw new Error(await r.text());
                         return await r.json();
-                    } catch (e: any) { lastErr = e; }
+                    } catch (e: unknown) { lastErr = e; }
                 }
             }
             throw lastErr || new Error("Fallback failed");
         }
 
-        const parts: any[] = [{ text: prompt }];
+        const parts: Record<string, unknown>[] = [{ text: prompt }];
         if (imageBase64) parts.push({ inlineData: { mimeType: "image/jpeg", data: imageBase64 } });
 
         const data = await fetchWithFallback(parts);
@@ -351,9 +339,9 @@ Retorne EXCLUSIVAMENTE um JSON:
             headers: { ...corsHeaders, "Content-Type": "application/json" }
         });
 
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error("Contextual Analysis Failure:", error);
-        return new Response(JSON.stringify({ success: false, error: error.message }), {
+        return new Response(JSON.stringify({ success: false, error: error instanceof Error ? error.message : "Unknown error" }), {
             status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" }
         });
     }

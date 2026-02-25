@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { RefreshCw, History, Video as VideoIcon, BarChart3, Wand2, Sparkles, TrendingUp, TrendingDown, AlertTriangle, CheckCircle, Lightbulb, Eye, Info } from "lucide-react";
+import { RefreshCw, History, Video as VideoIcon, BarChart3, Wand2, Sparkles, TrendingUp, TrendingDown, AlertTriangle, CheckCircle, Lightbulb, Eye, Info, Flame } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { getSupabaseClient } from "@/integrations/supabase/client";
 import { format, subDays } from "date-fns";
@@ -524,7 +524,7 @@ export function CreativeInsightsModal({
                         </div>
                     )}
                     <DialogDescription className="text-slate-500 dark:text-slate-400">
-                        Insights gerados pela Gaia (@creative-analyst-ai) para otimização de performance.
+                        Insights gerados por Alex Hormozi (@hormozi-ads) para otimização de performance.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -549,7 +549,7 @@ export function CreativeInsightsModal({
                     <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                         <TabsList className="grid w-full grid-cols-2 h-auto p-1 bg-muted/50">
                             <TabsTrigger value="analysis" className="gap-2 py-2 text-xs md:text-sm px-1 md:px-3">
-                                <Sparkles className="h-4 w-4 shrink-0" /> <span className="truncate">Análise Gaia</span>
+                                <Flame className="h-4 w-4 shrink-0 text-orange-500" /> <span className="truncate">Análise Hormozi</span>
                             </TabsTrigger>
                             <TabsTrigger value="history" className="gap-2 py-2 text-xs md:text-sm px-1 md:px-3">
                                 <History className="h-4 w-4 shrink-0" /> <span className="truncate">Histórico ({history.length})</span>
@@ -805,7 +805,7 @@ export function CreativeInsightsModal({
                                     <div className="border rounded-lg p-4 space-y-2 bg-slate-50/30">
                                         <div className="flex items-center gap-2">
                                             <Eye className="h-5 w-5 text-purple-500" />
-                                            <h4 className="font-semibold italic">Visão Gaia: O que vemos aqui?</h4>
+                                            <h4 className="font-semibold italic">A Matemática do Hormozi (Value Equation): O que vemos aqui?</h4>
                                         </div>
                                         <p className="text-sm text-slate-700 dark:text-slate-300 pl-7 border-l-2 border-purple-200 ml-2">
                                             {contextualAnalysis.analysis.visual_description}
