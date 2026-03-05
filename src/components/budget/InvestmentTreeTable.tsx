@@ -82,15 +82,14 @@ export function InvestmentTreeTable({ data, onViewWeekly, monthDate, dateRange }
     // --- Build Tree Logic ---
     const rootNodes = React.useMemo(() => {
         // Groups
-        const eadGroup: TreeNode = { id: "1-ead", label: "1. EAD", level: 0, budget: 0, spend: 0, leads: 0, children: [], isLeaf: false };
-        const brandingGroup: TreeNode = { id: "2-branding", label: "2. Branding", level: 0, budget: 0, spend: 0, leads: 0, children: [], isLeaf: false };
+        const eadGroup: TreeNode = { id: "1-ead", label: "1. EAD", level: 0, budget: 0, spend: 0, leads: 0, children: [], isLeaf: false, filters: { isEad: true } };
+        const brandingGroup: TreeNode = { id: "2-branding", label: "2. Branding", level: 0, budget: 0, spend: 0, leads: 0, children: [], isLeaf: false, filters: { isBranding: true, funnel: "branding" } };
         const conversionGroup: TreeNode = { id: "3-conversion", label: "3. Mkt de Conversão", level: 0, budget: 0, spend: 0, leads: 0, children: [], isLeaf: false };
 
         // Subgroups of Conversion
         const medSubGroup: TreeNode = { id: "3.1-med", label: "3.1 Medicina", level: 1, budget: 0, spend: 0, leads: 0, children: [], isLeaf: false };
         const coursesSubGroup: TreeNode = { id: "3.2-courses", label: "3.2 Cursos", level: 1, budget: 0, spend: 0, leads: 0, children: [], isLeaf: false };
 
-        // Temporary Maps for aggregation
         const eadPlatforms = new Map<string, TreeNode>();
         const brandingPlatforms = new Map<string, TreeNode>();
         const medPlatforms = new Map<string, TreeNode>();
@@ -114,18 +113,17 @@ export function InvestmentTreeTable({ data, onViewWeekly, monthDate, dateRange }
             const isMedicinaOnly = (course.includes("medicina") && !course.includes("bio")) || (unit.includes("medicina") && !unit.includes("bio"));
 
             if (isEad) {
-                // Grupo 1: EAD -> Agrupar por Platform
+                // Grupo 1: EAD — budget at group level, platform children show spend only
                 eadGroup.budget += budget;
                 eadGroup.spend += spend;
                 eadGroup.leads += leads;
-                eadGroup.filters = { isEad: true };
 
                 const platformKey = platform.toLowerCase().trim();
                 const isOutras = platformKey === "outras" || platformKey === "outros" || platformKey === "";
 
-                // If platform is "Outras" and HAS NO SPEND, don't create a node, just add to group total
+                // Skip "Outras" platform leaf when no spend (budget-only rows from weekly view)
                 if (isOutras && spend === 0) {
-                    // Already added to group total above
+                    // Budget already in group total, nothing to show at platform level
                 } else {
                     if (!eadPlatforms.has(platformKey)) {
                         eadPlatforms.set(platformKey, {
@@ -147,17 +145,17 @@ export function InvestmentTreeTable({ data, onViewWeekly, monthDate, dateRange }
                 }
 
             } else if (isBranding) {
-                // Grupo 2: Branding -> Agrupar por Platform
+                // Grupo 2: Branding — budget at group level, platform children show spend only
                 brandingGroup.budget += budget;
                 brandingGroup.spend += spend;
                 brandingGroup.leads += leads;
-                brandingGroup.filters = { isBranding: true, funnel: "branding" };
 
                 const platformKey = platform.toLowerCase().trim();
                 const isOutras = platformKey === "outras" || platformKey === "outros" || platformKey === "";
 
-                if (isOutras && spend === 0 && budget > 0) {
-                    // Budget is already in group total. Skip leaf to avoid "split".
+                // Skip "Outras" platform leaf when no spend
+                if (isOutras && spend === 0) {
+                    // Budget already in group total
                 } else {
                     if (!brandingPlatforms.has(platformKey)) {
                         brandingPlatforms.set(platformKey, {
@@ -305,8 +303,8 @@ export function InvestmentTreeTable({ data, onViewWeekly, monthDate, dateRange }
         });
 
         // Assemble Children
-        eadGroup.children = Array.from(eadPlatforms.values()).sort((a, b) => b.budget - a.budget);
-        brandingGroup.children = Array.from(brandingPlatforms.values()).sort((a, b) => b.budget - a.budget);
+        eadGroup.children = Array.from(eadPlatforms.values()).sort((a, b) => b.spend - a.spend);
+        brandingGroup.children = Array.from(brandingPlatforms.values()).sort((a, b) => b.spend - a.spend);
 
         medSubGroup.children = Array.from(medPlatforms.values()).sort((a, b) => b.budget - a.budget);
 

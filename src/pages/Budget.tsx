@@ -86,7 +86,7 @@ export default function BudgetPage() {
   const budgetDataQuery = useQuery({
     queryKey,
     queryFn: async () => {
-       
+
       if (!client) return { weeklyRows: [], dailyRows: [], performanceLeads: 0, performanceSpend: 0, plannedTotal: 0, spendTotal: 0 } as any;
 
       // 1. Fetch Weekly Budget (metas)
@@ -132,6 +132,9 @@ export default function BudgetPage() {
       const { data: dailyRows, error: dailyError } = await dailyQuery;
 
       if (dailyError) throw dailyError;
+
+      console.log("[DEBUG] DATE RANGE PASSED TO QUERY:", { startStr, endStr, weeklyStartStr });
+      console.log("[DEBUG] RAW WEEKLY ROWS FROM DB:", weeklyRows);
 
       // check if we have unit granularity
       const budgetHasUnitGranularity = weeklyRows && weeklyRows.length > 0 && 'unidade' in weeklyRows[0];
@@ -347,8 +350,14 @@ export default function BudgetPage() {
     (budgetDataQuery.data.weeklyRows ?? []).forEach(r => {
       const week = r.data_inicio_semana ? String(r.data_inicio_semana).slice(0, 10) : "";
       const u = normalizeUnit(r.unidade);
-      const c = (r.curso || "").toLowerCase();
-      const p = (r.plataforma || "").toLowerCase();
+      const c = (r.curso || "geral").toLowerCase();
+
+      // For EAD and Branding from the weekly view, platform is often null/empty.
+      // We will preserve it exactly as it comes, to cross-match or let InvestmentTreeTable aggregate it.
+      const p = (r.plataforma || "Outras").toLowerCase();
+
+      // Each row gets its own key by week|unit|course|platform.
+      // The view now sends 'curso', so we use it for better granularity.
       const key = `${week}|${u}|${c}|${p}`;
 
       if (!rowMap.has(key)) {
@@ -356,14 +365,17 @@ export default function BudgetPage() {
           ...r,
           unidade: u,
           curso: c,
-          plataforma: p,
+          plataforma: p === "outras" ? "Outras" : (r.plataforma || "Outras"),
           gasto_real: 0,
           leads: 0,
           diferenca: 0,
           percentual_consumido: 0
         });
+      } else {
+        // Accumulate budget from subsequent rows with the same normalized key
+        const existing = rowMap.get(key)!;
+        existing.orcamento_semanal = (existing.orcamento_semanal || 0) + safeNumber(r.orcamento_semanal);
       }
-      // budget is already set in Pass 1
     });
 
     // Pass 2: Spend from DailyRows
@@ -378,7 +390,8 @@ export default function BudgetPage() {
 
       const u = normalizeUnit(r.unidade);
       const c = (r.curso || "").toLowerCase();
-      const p = (r.platform || r.plataforma || "").toLowerCase();
+      const p = (r.platform || r.plataforma || "Outras").toLowerCase();
+
       const key = `${weekStart}|${u}|${c}|${p}`;
 
       if (!rowMap.has(key)) {
@@ -387,7 +400,7 @@ export default function BudgetPage() {
           data_inicio_semana: weekStart,
           semana_label: format(new Date(weekStart), "dd MMM"),
           unidade: u, // USE NORMALIZED UNIT
-          plataforma: r.plataforma || r.platform,
+          plataforma: p === "outras" ? "Outras" : (r.plataforma || r.platform || "Outras"),
           curso: c, // USE NORMALIZED COURSE
           orcamento_semanal: 0,
           gasto_real: 0,
