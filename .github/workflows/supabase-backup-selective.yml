@@ -1,4 +1,4 @@
-name: Supabase Database Backup (Total Clean)
+name: Supabase Database Backup (Total Clean Full)
 
 on:
   workflow_dispatch:
