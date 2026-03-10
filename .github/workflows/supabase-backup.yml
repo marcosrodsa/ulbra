@@ -10,11 +10,19 @@ jobs:
       - name: Install PostgreSQL Client
         run: sudo apt-get install -y postgresql-client
 
-      - name: Run pg_dump
+      - name: Run pg_dump (via Pooler IPv4)
         env:
           PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
-          pg_dump --host=db.ywkiodtxvknpytxuzary.supabase.co --port=5432 --username=postgres --dbname=postgres --file=supabase_backup.sql --format=plain --no-owner --no-privileges
+          pg_dump \
+            --host=aws-0-sa-east-1.pooler.supabase.com \
+            --port=65432 \
+            --username=postgres.ywkiodtxvknpytxuzary \
+            --dbname=postgres \
+            --file=supabase_backup.sql \
+            --format=plain \
+            --no-owner \
+            --no-privileges
 
       - name: Upload Backup Artifact
         uses: actions/upload-artifact@v4
