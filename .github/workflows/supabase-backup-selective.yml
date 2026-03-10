@@ -1,4 +1,4 @@
-name: Supabase Database Backup (Selective)
+name: Supabase Database Backup (Total Clean)
 
 on:
   workflow_dispatch:
@@ -16,25 +16,34 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y postgresql-client-17
 
-      - name: Run pg_dump (Public Schema Only)
+      - name: Run pg_dump (Total User Data)
         env:
           PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
+          # Fizemos um dump que:
+          # 1. Inclui o schema public (suas tabelas)
+          # 2. Inclui os dados de auth e storage
+          # 3. Ignora extensões e schemas internos do Supabase que causam erro
           pg_dump \
             --host=aws-1-us-east-2.pooler.supabase.com \
             --port=6543 \
             --username=postgres.ywkiodtxvknpytxuzary \
             --dbname=postgres \
-            --file=supabase_public_backup.sql \
+            --file=supabase_total_clean.sql \
             --schema=public \
-            --clean \
-            --if-exists \
+            --schema=auth \
+            --schema=storage \
+            --exclude-schema=extensions \
+            --exclude-schema=graphql \
+            --exclude-schema=realtime \
             --no-owner \
-            --no-privileges
+            --no-privileges \
+            --clean \
+            --if-exists
 
       - name: Upload Backup Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: supabase-public-backup
-          path: supabase_public_backup.sql
+          name: supabase-total-clean
+          path: supabase_total_clean.sql
           retention-days: 7
