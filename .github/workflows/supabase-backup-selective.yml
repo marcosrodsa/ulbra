@@ -1,0 +1,40 @@
+name: Supabase Database Backup (Selective)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL 17 Client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget gnupg
+          wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
+          echo "deb http://apt.postgresql.org/pub/repos/apt/ $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-17
+
+      - name: Run pg_dump (Public Schema Only)
+        env:
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          pg_dump \
+            --host=aws-1-us-east-2.pooler.supabase.com \
+            --port=6543 \
+            --username=postgres.ywkiodtxvknpytxuzary \
+            --dbname=postgres \
+            --file=supabase_public_backup.sql \
+            --schema=public \
+            --clean \
+            --if-exists \
+            --no-owner \
+            --no-privileges
+
+      - name: Upload Backup Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-public-backup
+          path: supabase_public_backup.sql
+          retention-days: 7
