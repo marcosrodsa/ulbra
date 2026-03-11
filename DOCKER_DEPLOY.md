@@ -3,11 +3,11 @@
 ## Pré-requisitos
 
 1. **Credenciais do Supabase**:
-   - URL do projeto: `https://seu-projeto.supabase.co`
+   - URL do projeto: `https://supabase.ulbrads.site`
    - Anon Key (chave pública)
    
    Para obter essas credenciais:
-   - Acesse [Supabase Dashboard](https://app.supabase.com)
+   - Acesse [Supabase Dashboard](https://supabase.ulbrads.site)
    - Selecione seu projeto
    - Vá em **Project Settings** > **API**
    - Copie **Project URL** e **anon/public key**
@@ -60,7 +60,7 @@ CMD ["nginx", "-g", "daemon off;"]
 ### 1. Criar arquivo `.env.local` (NÃO commitar!)
 
 ```bash
-VITE_SUPABASE_URL=https://seu-projeto.supabase.co
+VITE_SUPABASE_URL=https://supabase.ulbrads.site
 VITE_SUPABASE_ANON_KEY=sua-anon-key-aqui
 ```
 
@@ -75,7 +75,7 @@ docker build \
 
 # Opção 2: Passando diretamente (substitua os valores)
 docker build \
-  --build-arg VITE_SUPABASE_URL=https://seu-projeto.supabase.co \
+  --build-arg VITE_SUPABASE_URL=https://supabase.ulbrads.site \
   --build-arg VITE_SUPABASE_ANON_KEY=sua-anon-key \
   -t dashads-ulbra:test .
 ```
@@ -103,7 +103,7 @@ Abra o console do navegador (F12) e execute:
 fetch('/assets/index-*.js')
   .then(r => r.text())
   .then(code => {
-    if (code.includes('supabase.co')) {
+    if (code.includes('supabase.ulbrads.site')) {
       console.log('✅ Variáveis de ambiente foram injetadas no build!');
     } else {
       console.log('❌ Variáveis NÃO foram injetadas!');
@@ -111,7 +111,7 @@ fetch('/assets/index-*.js')
   });
 ```
 
-Ou simplesmente inspecione a aba **Network** e veja se há requisições para `seu-projeto.supabase.co`.
+Ou simplesmente inspecione a aba **Network** e veja se há requisições para `supabase.ulbrads.site`.
 
 ## Deploy na Hostinger
 
@@ -121,7 +121,7 @@ Ou simplesmente inspecione a aba **Network** e veja se há requisições para `s
 2. **Vá para a seção de Deploy/Build**
 3. **Configure as variáveis de ambiente**:
    - Nome: `VITE_SUPABASE_URL`
-   - Valor: `https://seu-projeto.supabase.co`
+   - Valor: `https://supabase.ulbrads.site`
    
    - Nome: `VITE_SUPABASE_ANON_KEY`
    - Valor: `sua-anon-key`
@@ -166,7 +166,7 @@ jobs:
 ```bash
 # 1. Build com as variáveis
 docker build \
-  --build-arg VITE_SUPABASE_URL=https://seu-projeto.supabase.co \
+  --build-arg VITE_SUPABASE_URL=https://supabase.ulbrads.site \
   --build-arg VITE_SUPABASE_ANON_KEY=sua-anon-key \
   -t seu-registry/dashads-ulbra:latest .
 
@@ -201,7 +201,7 @@ Acesse `https://seu-dominio.hostinger.com` e:
    - ✅ Sem erros = tudo funcionando!
 
 4. **Verifique a aba Network**:
-   - Deve haver requisições para `seu-projeto.supabase.co`
+   - Deve haver requisições para `supabase.ulbrads.site`
    - Status 200 = sucesso
    - Status 401/403 = problema com a chave
 
@@ -292,7 +292,7 @@ docker exec -it <container-id> sh
 docker run --rm dashads-ulbra:test ls -la /usr/share/nginx/html
 
 # Verificar se as variáveis estão no código compilado
-docker run --rm dashads-ulbra:test grep -r "supabase.co" /usr/share/nginx/html/assets/
+docker run --rm dashads-ulbra:test grep -r "supabase.ulbrads.site" /usr/share/nginx/html/assets/
 ```
 
 ## Segurança

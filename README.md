@@ -226,7 +226,7 @@ View que agrega dados por semana para o dashboard de Budget.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 // Variáveis de ambiente (Vite)
-// VITE_SUPABASE_URL=https://your-project.supabase.co
+// VITE_SUPABASE_URL=https://supabase.ulbrads.site
 // VITE_SUPABASE_ANON_KEY=your-anon-key
 
 export function getSupabaseClient(): SupabaseClient | null {
@@ -479,15 +479,14 @@ export function getDynamicPacingStatus(utilization: number, currentDate: Date, m
 
 ```bash
 # .env.local (não commitado)
-VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_URL=https://supabase.ulbrads.site
 VITE_SUPABASE_ANON_KEY=your-anon-key-here
 ```
 
 ### Docker Build
 
-```bash
 docker build \
-  --build-arg VITE_SUPABASE_URL=https://your-project.supabase.co \
+  --build-arg VITE_SUPABASE_URL=https://supabase.ulbrads.site \
   --build-arg VITE_SUPABASE_ANON_KEY=your-anon-key \
   -t dashads-ulbra .
 ```
@@ -612,7 +611,7 @@ GROUP BY platform;
 
 Para dúvidas técnicas ou manutenção, consulte:
 - Código fonte: `https://github.com/marcosrodsa/dashads-ulbra`
-- Supabase Dashboard: `https://app.supabase.com`
+- Supabase Dashboard: `https://supabase.ulbrads.site`
 
 ---
 

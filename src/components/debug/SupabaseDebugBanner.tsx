@@ -287,7 +287,7 @@ export function SupabaseDebugBanner() {
                   id="sb-url"
                   value={manualUrl}
                   onChange={(e) => setManualUrl(e.target.value)}
-                  placeholder="https://xxxx.supabase.co"
+                  placeholder="https://supabase.ulbrads.site/"
                   autoCapitalize="none"
                   autoCorrect="off"
                   spellCheck={false}

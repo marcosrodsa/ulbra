@@ -220,9 +220,8 @@ Deno.serve(async (req) => {
                 // 2. Fetch Video Specifics (Only if Video)
                 if (isVideo) {
                     try {
-                        // In v21.0+ video_3_sec_watched_actions is deprecated. Extract from 'actions' (video_view = 3s).
                         const videoResponse = await fetch(
-                            `https://graph.facebook.com/v25.0/${adId}/insights?fields=actions,video_p100_watched_actions&access_token=${META_API_KEY}`
+                            `https://graph.facebook.com/v25.0/${adId}/insights?fields=video_3_sec_watched_actions,video_p100_watched_actions&access_token=${META_API_KEY}`
                         );
                         const videoJson = await videoResponse.json();
                         const videoInsights = videoJson.data?.[0];
@@ -230,8 +229,7 @@ Deno.serve(async (req) => {
                         console.log("DEBUG: Video Insights ->", JSON.stringify(videoInsights));
 
                         if (videoInsights) {
-                            // Extract 3s views from actions array (action_type: video_view)
-                            const v3s = videoInsights.actions?.find((a: any) => a.action_type === "video_view")?.value || 0;
+                            const v3s = videoInsights.video_3_sec_watched_actions?.find((a: any) => a.action_type === "video_view")?.value || 0;
                             const v100 = videoInsights.video_p100_watched_actions?.find((a: any) => a.action_type === "video_view")?.value || 0;
 
                             if (impressions > 0) hookRate = Number(((v3s / impressions) * 100).toFixed(2));

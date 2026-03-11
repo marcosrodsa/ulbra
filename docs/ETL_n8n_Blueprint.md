@@ -29,7 +29,7 @@ graph LR
 ### 3. Node de Execução (Enrichment)
 - **HTTP Request Node:**
     - **Method:** `POST`
-    - **URL:** `https://[SEU-PROJETO].supabase.co/functions/v1/enrich-creative`
+    - **URL:** `https://supabase.ulbrads.site/functions/v1/enrich-creative`
     - **Authentication:** Header `Authorization: Bearer [SERVICE_ROLE_KEY]`
     - **Body (JSON):** 
       ```json
