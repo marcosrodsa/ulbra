@@ -1,0 +1,56 @@
+name: Supabase Database Backup (Surgical)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL 17 Client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget gnupg
+          wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
+          echo "deb http://apt.postgresql.org/pub/repos/apt/ $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-17
+
+      - name: Run pg_dump (Surgical Migration)
+        env:
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          # Arquivo 1: Toda a estrutura e dados do schema public (suas tabelas)
+          pg_dump \
+            --host=aws-1-us-east-2.pooler.supabase.com \
+            --port=6543 \
+            --username=postgres.ywkiodtxvknpytxuzary \
+            --dbname=postgres \
+            --file=migration_public.sql \
+            --schema=public \
+            --no-owner \
+            --no-privileges \
+            --clean \
+            --if-exists
+
+          # Arquivo 2: APENAS DADOS de auth e storage (não tenta criar tabelas do sistema)
+          pg_dump \
+            --host=aws-1-us-east-2.pooler.supabase.com \
+            --port=6543 \
+            --username=postgres.ywkiodtxvknpytxuzary \
+            --dbname=postgres \
+            --file=migration_data_only.sql \
+            --schema=auth \
+            --schema=storage \
+            --data-only \
+            --no-owner \
+            --no-privileges
+
+      - name: Upload Backup Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-surgical-migration
+          path: |
+            migration_public.sql
+            migration_data_only.sql
+          retention-days: 7
