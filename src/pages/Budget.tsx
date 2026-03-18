@@ -422,6 +422,59 @@ export default function BudgetPage() {
     }));
   }, [budgetDataQuery.data]);
 
+  // --- Chart Unit Rows ---
+  // Aggregates hybridRowsClean using the SAME classification logic as InvestmentTreeTable
+  // so EAD (Ulbra Pop, etc.), Branding (Ulbra Institucional, etc.) and Medicina
+  // are correctly grouped with both budget and spend.
+  const chartUnitRows = React.useMemo(() => {
+    const groupMap = new Map<string, { unit: string; planned: number; spend: number }>();
+
+    const getOrCreate = (key: string, label: string) => {
+      if (!groupMap.has(key)) groupMap.set(key, { unit: label, planned: 0, spend: 0 });
+      return groupMap.get(key)!;
+    };
+
+    hybridRowsClean.forEach((r: any) => {
+      const unit = (r.unidade || "").toLowerCase();
+      const course = (r.curso || "").toLowerCase();
+      const funnel = (r.funnel_stage || "").toLowerCase();
+      const budget = safeNumber(r.orcamento_semanal);
+      const spend = safeNumber(r.gasto_real);
+
+      const isEad = unit.includes("ead") || course.includes("ead") || unit.includes("pop");
+      const isBranding = funnel === "branding" || funnel === "brand"
+        || unit.includes("branding") || unit.includes("institucional")
+        || course.includes("branding") || course.includes("institucional");
+      const isMedicinaOnly = (course.includes("medicina") && !course.includes("bio"))
+        || (unit.includes("medicina") && !unit.includes("bio"));
+
+      if (isEad) {
+        const g = getOrCreate("EAD", "EAD");
+        g.planned += budget;
+        g.spend += spend;
+      } else if (isBranding) {
+        const g = getOrCreate("Branding", "Branding");
+        g.planned += budget;
+        g.spend += spend;
+      } else if (isMedicinaOnly) {
+        const g = getOrCreate("Ulbra Medicina", "Ulbra Medicina");
+        g.planned += budget;
+        g.spend += spend;
+      } else {
+        // Use normalized unit label (already normalized in hybridRowsClean)
+        const label = r.unidade || "Outros";
+        const key = label.toLowerCase().trim();
+        const g = getOrCreate(key, label);
+        g.planned += budget;
+        g.spend += spend;
+      }
+    });
+
+    return Array.from(groupMap.values()).sort((a, b) => b.planned - a.planned);
+  }, [hybridRowsClean]);
+
+
+
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6 p-6">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -606,7 +659,7 @@ export default function BudgetPage() {
               <div className="h-64 w-full overflow-hidden">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
-                    data={(budgetDataQuery.data?.unitRows ?? []).slice(0, 12)}
+                    data={chartUnitRows.slice(0, 12)}
                     margin={{ top: 8, right: typeof window !== 'undefined' && window.innerWidth < 640 ? 10 : 30, bottom: 8, left: typeof window !== 'undefined' && window.innerWidth < 640 ? 10 : 45 }}
                   >
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
