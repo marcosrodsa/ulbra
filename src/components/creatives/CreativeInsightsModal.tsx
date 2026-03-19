@@ -86,9 +86,13 @@ interface InsightsModalProps {
         hideBranding: boolean;
     };
     metrics: {
+        impressions: number;
+        clicks: number;
         conversoes: number;
         cpl: number | null;
         ctr: number;
+        hook_rate?: number;
+        hold_rate?: number;
         investimento: number;
         avgCPL: number | null;
         predictedCpl?: number | null;
@@ -260,13 +264,23 @@ async function generateContextualInsights(
                 periodStart,
                 periodEnd,
                 filters: filters,
-                metrics: metrics // Pass UI-calculated metrics for alignment
+                metrics: {
+                    ...metrics,
+                    imageUrl: metrics?.imageUrl,
+                    title: metrics?.title,
+                    body: metrics?.body
+                }
             }
         });
 
         if (error || !data || data.error) {
             console.error("Contextual Analysis Error:", error || data?.error);
             return null;
+        }
+
+        if (data.insertError) {
+            console.error("Contextual Analysis Insert Error (Database Reject):", data.insertError);
+            alert("A análise IA foi concluída, mas o banco de dados rejeitou o salvamento. Verifique no console o 'Insert Error'.");
         }
 
         return {
@@ -288,6 +302,10 @@ async function generateInsights(
         conversoes: number;
         cpl: number | null;
         ctr: number;
+        hook_rate?: number;
+        hold_rate?: number;
+        impressions?: number;
+        clicks?: number;
         investimento: number;
         avgCPL: number | null;
         imageUrl?: string;
@@ -307,7 +325,16 @@ async function generateInsights(
                 metrics: {
                     creativeName,
                     creativeId,
-                    ...metrics
+                    impressions: metrics.impressions,
+                    clicks: metrics.clicks,
+                    conversoes: metrics.conversoes,
+                    cpl: metrics.cpl,
+                    ctr: metrics.ctr,
+                    investimento: metrics.investimento,
+                    avgCPL: metrics.avgCPL,
+                    imageUrl: metrics.imageUrl,
+                    title: metrics.title,
+                    body: metrics.body
                 }
             }
         });
@@ -494,7 +521,14 @@ export function CreativeInsightsModal({
                 periodStart,
                 periodEnd,
                 filters, // Passed from props
-                metrics  // Passed from props
+                {
+                    ...metrics,
+                    hook_rate: metrics?.hook_rate,
+                    hold_rate: metrics?.hold_rate,
+                    imageUrl: assets?.image_url,
+                    title: assets?.title,
+                    body: assets?.body
+                }
             );
             setContextualAnalysis(result);
 
@@ -710,7 +744,7 @@ export function CreativeInsightsModal({
                                         </div>
                                         <div className="text-center">
                                             <p className="text-[10px] text-muted-foreground uppercase">CTR</p>
-                                            <p className="text-lg font-bold">{contextualAnalysis.performance.ctr}%</p>
+                                            <p className="text-lg font-bold">{Number(contextualAnalysis.performance.ctr).toFixed(2)}%</p>
                                         </div>
                                         <div className="text-center">
                                             <p className="text-[10px] text-muted-foreground uppercase">Conversões</p>

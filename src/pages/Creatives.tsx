@@ -1548,9 +1548,13 @@ export default function CreativesPage() {
                 dateRange={{ from: dateRange.start, to: dateRange.end }}
                 filters={{ unidade, curso, hideBranding }}
                 metrics={insightsModal.creative ? {
+                    impressions: insightsModal.creative.impressoes || 0,
+                    clicks: insightsModal.creative.cliques || 0,
                     conversoes: insightsModal.creative.conversoes || 0,
                     cpl: insightsModal.creative.cpl,
                     ctr: insightsModal.creative.ctr || 0,
+                    hook_rate: insightsModal.creative.hook_rate || 0,
+                    hold_rate: insightsModal.creative.hold_rate || 0,
                     investimento: insightsModal.creative.investimento || 0,
                     avgCPL: kpis.avgCPL
                 } : null}

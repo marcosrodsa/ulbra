@@ -19,18 +19,32 @@ CREATE TABLE IF NOT EXISTS creative_contextual_insights (
   improvement_suggestions TEXT[],
   fatigue_risk VARCHAR(10) CHECK (fatigue_risk IN ('low', 'medium', 'high')),
   recommended_action VARCHAR(20) CHECK (recommended_action IN ('scale', 'pause', 'iterate', 'test')),
-  confidence_score DECIMAL(3,2),
-  
-  -- Metadados
-  llm_model VARCHAR DEFAULT 'gemini-flash-latest',
-  tokens_used INTEGER,
-  analyzed_at TIMESTAMPTZ DEFAULT now(),
+  confidence_score DECIMAL(5,2),
+  visual_description TEXT,
+  llm_model VARCHAR(50) DEFAULT 'gemini-1.5-flash',
+  generated_by UUID, -- Rastreia qual usuário gerou o insight
+  analyzed_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
   
   -- Constraints
   CONSTRAINT fk_creative_asset FOREIGN KEY (ad_id) 
     REFERENCES fact_creative_assets(ad_id) ON DELETE CASCADE,
+  CONSTRAINT fk_generated_by FOREIGN KEY (generated_by)
+    REFERENCES auth.users(id) ON DELETE SET NULL,
   CONSTRAINT unique_analysis_period UNIQUE(ad_id, analysis_period_start, analysis_period_end)
 );
+
+-- Safely add column and constraint if table already exists
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns 
+                   WHERE table_name='creative_contextual_insights' AND column_name='generated_by') THEN
+        ALTER TABLE creative_contextual_insights ADD COLUMN generated_by UUID REFERENCES auth.users(id) ON DELETE SET NULL;
+    END IF;
+
+    -- Tenta dropar se existir com outro nome e recriar com a nova regra de período
+    ALTER TABLE creative_contextual_insights DROP CONSTRAINT IF EXISTS unique_analysis_period;
+    ALTER TABLE creative_contextual_insights ADD CONSTRAINT unique_analysis_period UNIQUE(ad_id, analysis_period_start, analysis_period_end);
+END $$;
 
 -- Indexes for performance
 CREATE INDEX IF NOT EXISTS idx_contextual_insights_ad 
@@ -50,15 +64,26 @@ ALTER TABLE creative_contextual_insights ENABLE ROW LEVEL SECURITY;
 -- Drop existing policies if they exist (to avoid "already exists" error)
 DROP POLICY IF EXISTS "Enable read access for authenticated users" ON creative_contextual_insights;
 DROP POLICY IF EXISTS "Enable insert for service role" ON creative_contextual_insights;
+DROP POLICY IF EXISTS "Enable ALL access for authenticated users" ON creative_contextual_insights;
+DROP POLICY IF EXISTS "Enable ALL for authenticated users" ON fact_creative_vectors;
 
+-- Permitir leitura total aos usuários logados
 CREATE POLICY "Enable read access for authenticated users" 
   ON creative_contextual_insights FOR SELECT 
   TO authenticated 
   USING (true);
 
-CREATE POLICY "Enable insert for service role" 
-  ON creative_contextual_insights FOR INSERT 
-  TO service_role 
+-- Permitir que a conta do próprio usuário conectada pela Edge Function reescreva a tabela
+CREATE POLICY "Enable ALL access for authenticated users" 
+  ON creative_contextual_insights FOR ALL 
+  TO authenticated 
+  USING (true)
+  WITH CHECK (true);
+
+CREATE POLICY "Enable ALL for authenticated users" 
+  ON fact_creative_vectors FOR ALL 
+  TO authenticated 
+  USING (true)
   WITH CHECK (true);
 
 -- Comments for documentation

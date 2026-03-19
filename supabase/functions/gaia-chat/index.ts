@@ -54,17 +54,27 @@ const TOOLS = [{
 serve(async (req) => {
     if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
     try {
-        const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-        const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+        const authHeader = req.headers.get('Authorization');
+        const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+        const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
+        
+        const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+            global: { headers: { Authorization: authHeader || '' } }
+        });
         const env = Deno.env.toObject();
         const apiKeys: string[] = [];
         if (env.GEMINI_API_KEY) apiKeys.push(env.GEMINI_API_KEY);
         Object.keys(env).forEach(k => { if (k.startsWith("GEMINI_API_KEY_") && env[k]) apiKeys.push(env[k]); });
 
-        const supabase = createClient(supabaseUrl, supabaseServiceKey);
         const { message, context } = await req.json();
         const today = new Date().toISOString().split("T")[0];
         const currentMonthYear = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(new Date()).toUpperCase();
+        
+        // Fetch the absolute maximum date available in the database to anchor "recent" queries correctly
+        let dbInitErr = null;
+        const { data: maxDateResult, error: maxDateErr } = await supabase.from('vw_creative_analysis_complete').select('data_referencia').order('data_referencia', { ascending: false }).limit(1);
+        if (maxDateErr) dbInitErr = maxDateErr.message || JSON.stringify(maxDateErr);
+        const maxDbDate = maxDateResult?.[0]?.data_referencia ? maxDateResult[0].data_referencia.split("T")[0] : today;
         
         const todayDt = new Date();
         const dayOfWeek = todayDt.getDay();
@@ -75,15 +85,16 @@ serve(async (req) => {
 Seu objetivo é ser ANALÍTICA e PROATIVA.
 
 DIRETRIZES:
-1. PREVISÕES: Se perguntarem sobre tendência ou próxima semana, USE 'query_global_performance' e leia o campo 'stats.forecast'. NÃO diga que não pode prever.
-2. DATAS: ${currentMonthYear} é o mês ATUAL. Filtre sempre de 2026-03-01 até ${today} por padrão para dados recentes.
-3. FERRAMENTAS: Budget/Metas -> 'query_budget_comparison'. Criativos -> 'query_creatives_analysis'.
+1. PREVISÕES: Se perguntarem sobre tendência ou próxima semana, USE 'query_global_performance' solicitando as datas DOS ÚLTIMOS 30 DIAS até no máximo ${maxDbDate}. NUNCA PEÇA DATAS FUTURAS para a ferramenta, pois o banco de dados só tem dados passados. O campo 'stats.forecast' retornará a previsão matemática calculada pela própria ferramenta.
+2. DATAS: A base de dados principal contém registros até aproximadamente ${maxDbDate}. Se pedirem "últimos 7 dias" ou "dados recentes", use como data final ${maxDbDate} e calcule a data inicial voltando os dias solicitados. NUNCA PESQUISE DATAS FUTURAS.
+3. FERRAMENTAS: Budget/Metas -> 'query_budget_comparison'. Criativos -> 'query_creatives_analysis'. Sempre chame funçoes de query em vez de inventar dados.
 4. CPL: Baixo = Ótimo. Alto = Alerta.`;
 
         const MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
-        let chatContents = [{ role: "user", parts: [{ text: message }] }];
+        let chatContents: any[] = [{ role: "user", parts: [{ text: message }] }];
 
         async function fetchWithFallback(contents: any[]) {
+            let lastErr: any = null;
             for (const key of apiKeys) {
                 for (const modelId of MODELS) {
                     try {
@@ -91,13 +102,20 @@ DIRETRIZES:
                             method: "POST", headers: { "Content-Type": "application/json" },
                             body: JSON.stringify({ system_instruction: { parts: [{ text: systemInstruction }] }, contents, tools: TOOLS, generationConfig: { temperature: 0.1 } })
                         });
-                        if (res.ok) return await res.json();
-                    } catch (e) {
-                        console.warn(`Fallback: Erro com modelo ${modelId}`);
+                        if (!res.ok) {
+                            const errText = await res.text();
+                            lastErr = `HTTP ${res.status}: ${errText}`;
+                            console.error(`Gemini Error [${modelId}]:`, lastErr);
+                            continue;
+                        }
+                        return await res.json();
+                    } catch (e: any) {
+                        lastErr = e.message;
+                        console.warn(`Fallback: Erro com modelo ${modelId}`, e.message);
                     }
                 }
             }
-            throw new Error("Falha total nos modelos.");
+            throw new Error(`Falha total nos modelos. Último erro: ${lastErr}`);
         }
 
         let run = await fetchWithFallback(chatContents);
@@ -107,31 +125,49 @@ DIRETRIZES:
             const { name, args } = part.functionCall;
             let toolResult = {};
             if (name === "query_global_performance") {
-                const { data } = await supabase.rpc("get_gaia_data", { p_start_date: args.start_date || "2026-03-01", p_end_date: args.end_date || today });
-                if (data?.stats?.daily) {
-                    const { forecast, trend } = calculateTrend(data.stats.daily);
-                    data.stats.forecast = { next_7_days_avg_cpl: forecast, trend: trend };
+                const defaultStart = new Date(new Date(maxDbDate).getTime() - 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
+                const { data, error: rpcErr } = await supabase.rpc("get_gaia_data", { p_start_date: args.start_date || defaultStart, p_end_date: args.end_date || maxDbDate });
+                if (rpcErr) toolResult = { error: rpcErr.message || JSON.stringify(rpcErr) };
+                else {
+                    if (data?.stats?.daily) {
+                        const { forecast, trend } = calculateTrend(data.stats.daily);
+                        data.stats.forecast = { next_7_days_avg_cpl: forecast, trend: trend };
+                    }
+                    toolResult = data;
                 }
-                toolResult = data;
             } else if (name === "query_budget_comparison") {
-                const { data } = await supabase.from('vw_dashboard_semanal_detalhado2').select('*').limit(20);
-                toolResult = data;
+                const { data, error: tableErr } = await supabase.from('vw_dashboard_semanal_detalhado2').select('*').limit(20);
+                if (tableErr) toolResult = { error: tableErr.message || JSON.stringify(tableErr) };
+                else toolResult = data;
             } else if (name === "query_creatives_analysis") {
-                const { data } = await supabase.rpc('query_creatives_analysis', { p_start_date: "2026-03-01", p_end_date: today, p_metric: args.metric, p_order: args.order });
-                toolResult = data;
+                const defaultStart = new Date(new Date(maxDbDate).getTime() - 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
+                const { data, error: rpcErr } = await supabase.rpc('query_creatives_analysis', { p_start_date: args.start_date || defaultStart, p_end_date: args.end_date || maxDbDate, p_metric: args.metric, p_order: args.order });
+                if (rpcErr) toolResult = { error: rpcErr.message || JSON.stringify(rpcErr) };
+                else toolResult = data;
             } else if (name === "search_knowledge_base") {
                 toolResult = { info: "Consulta RAG executada." };
             }
+            
+            // Log tool execution for debugging
+            console.log(`[Gaia Chat] Executed tool ${name} with args`, args, "Result:", toolResult);
+
             chatContents.push(run.candidates[0].content);
             chatContents.push({ role: "function", parts: [{ functionResponse: { name, response: { content: toolResult } } }] });
             run = await fetchWithFallback(chatContents);
             part = run.candidates[0].content.parts[0];
         }
 
-        return new Response(JSON.stringify({ success: true, message: part?.text || "Analisei os dados conforme solicitado." }), {
+        const functionCalls = chatContents.filter(c => c.role === "function");
+        return new Response(JSON.stringify({ 
+            success: true, 
+            message: part?.text || "Analisei os dados conforme solicitado.", 
+            debug_date: maxDbDate,
+            debug_tools: functionCalls 
+        }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" }
         });
     } catch (e: any) {
-        return new Response(JSON.stringify({ success: false, error: e.message }), { status: 500, headers: corsHeaders });
+        console.error("Gaia Chat Error:", e);
+        return new Response(JSON.stringify({ success: false, error: e.message || e }), { status: 500, headers: corsHeaders });
     }
 });

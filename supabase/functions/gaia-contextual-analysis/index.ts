@@ -12,8 +12,25 @@ const corsHeaders = {
 // Helper to fetch image and convert to Base64 safely
 async function fetchImageAsBase64(url: string): Promise<string | null> {
     try {
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`Failed to fetch image: ${response.statusText}`);
+        const response = await fetch(url, {
+            headers: {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+                "Accept-Language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
+                "sec-ch-ua": "\"Not_A Brand\";v=\"8\", \"Chromium\";v=\"120\", \"Google Chrome\";v=\"120\"",
+                "sec-ch-ua-mobile": "?0",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "Sec-Fetch-Dest": "document",
+                "Sec-Fetch-Mode": "navigate",
+                "Sec-Fetch-Site": "none",
+                "Sec-Fetch-User": "?1",
+                "Upgrade-Insecure-Requests": "1"
+            }
+        });
+        if (!response.ok) {
+            console.warn(`[Image Fetch Failed] HTTP ${response.status} ${response.statusText} for URL: ${url}`);
+            throw new Error(`Failed to fetch image: ${response.statusText}`);
+        }
         const arrayBuffer = await response.arrayBuffer();
         const bytes = new Uint8Array(arrayBuffer);
         let binary = "";
@@ -42,6 +59,15 @@ interface AnalysisRequest {
         predicted_cpl?: number | null;
         cpl?: number | null;
         conversoes?: number;
+        impressions?: number;
+        clicks?: number;
+        ctr?: number;
+        investimento?: number;
+        hook_rate?: number;
+        hold_rate?: number;
+        imageUrl?: string;
+        title?: string;
+        body?: string;
     };
 }
 
@@ -74,9 +100,11 @@ Deno.serve(async (req) => {
             if (key.startsWith("GEMINI_API_KEY_") && env[key]) apiKeys.push(env[key]);
         });
 
-        const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
-        const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-        if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) throw new Error("Missing Supabase env vars");
+        const authHeader = req.headers.get('Authorization');
+        const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+        const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
+        
+        if (!supabaseUrl || !supabaseAnonKey) throw new Error("Missing Supabase env vars");
         if (apiKeys.length === 0) throw new Error("No Gemini API Keys found");
 
         const { creativeId, periodStart, periodEnd, filters, metrics }: AnalysisRequest = await req.json();
@@ -85,7 +113,10 @@ Deno.serve(async (req) => {
             throw new Error("periodStart and periodEnd are required - must match UI filter period");
         }
 
-        const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+        const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+            global: { headers: { Authorization: authHeader || '' } }
+        });
+        const { data: { user } } = await supabase.auth.getUser();
 
         // 1. Temporal Logic (D-1 Enforcement)
         // Clamp endDate to yesterday to ensure only complete data
@@ -99,8 +130,9 @@ Deno.serve(async (req) => {
         console.log(`[PERIOD] Using explicit period: ${startDate} to ${endDate} (UI-aligned)`);
 
         // 2. Data Fetching
-        const { data: asset } = await supabase.from("fact_creative_assets").select("*").eq("ad_id", creativeId).single();
-        if (!asset) throw new Error("Asset not found");
+        const { data: assetData, error: assetError } = await supabase.from("fact_creative_assets").select("*").eq("ad_id", creativeId).maybeSingle();
+        if (assetError) console.error("Asset query error: ", assetError);
+        const asset = assetData || {};
 
         let query = supabase.from("vw_creative_analysis_complete")
             .select("*")
@@ -156,22 +188,47 @@ Deno.serve(async (req) => {
             };
         }, { impressions: 0, clicks: 0, conversions: 0, spend: 0, weighted_hook: 0, weighted_hold: 0, hold_denominator: 0 });
 
-        const ctr = totals.impressions > 0 ? Number(((totals.clicks / totals.impressions) * 100).toFixed(2)) : 0;
+        let ctr = totals.impressions > 0 ? Number(((totals.clicks / totals.impressions) * 100).toFixed(2)) : 0;
         let cpa = totals.conversions > 0 ? Number((totals.spend / totals.conversions).toFixed(2)) : null;
 
         // Andromeda Metrics (True Weighted Average)
-        const avgHook = totals.impressions > 0 ? ((totals.weighted_hook / totals.impressions) * 100).toFixed(2) : "0.00";
-        const avgHold = totals.hold_denominator > 0 ? ((totals.weighted_hold / totals.hold_denominator) * 100).toFixed(2) : "0.00";
+        let avgHook = totals.impressions > 0 ? ((totals.weighted_hook / totals.impressions) * 100).toFixed(2) : "0.00";
+        let avgHold = totals.hold_denominator > 0 ? ((totals.weighted_hold / totals.hold_denominator) * 100).toFixed(2) : "0.00";
 
         // Context Data (Latest Row)
         const latestRow = filteredData[0] || {};
         const currentFreq = latestRow.frequency || 1.0;
-        const creativeType = latestRow.creative_type || "Imagem";
-        const adName = latestRow.ad_name || "Desconhecido";
+        const creativeType = latestRow.creative_type || (asset.creative_type || "Imagem");
+        const adName = latestRow.ad_name || (asset.title || "Desconhecido");
         const campaignName = latestRow.campaign_name || "";
 
-        // OVERRIDE Current CPA with UI value (for absolute parity even in rounding)
-        if (metrics?.cpl !== undefined && metrics.cpl !== null) {
+        // UI FALLBACK/PARITY: If DB aggregation failed or filtered everything out, 
+        // fallback to the exact UI metrics passed in the request body to avoid analyzing "0 impressions".
+        if (totals.impressions === 0 && metrics && metrics.impressions !== undefined) {
+            console.log(`[PARITY] Aggregation empty, falling back to full UI metrics: `, JSON.stringify(metrics));
+            totals.impressions = metrics.impressions || 0;
+            totals.clicks = metrics.clicks || 0;
+            totals.conversions = metrics.conversoes || 0;
+            totals.spend = metrics.investimento || 0;
+            ctr = metrics.ctr ? Number(Number(metrics.ctr).toFixed(2)) : 0;
+            if (metrics.cpl !== undefined && metrics.cpl !== null) cpa = metrics.cpl;
+            if (metrics.hook_rate !== undefined) avgHook = Number(metrics.hook_rate).toFixed(2);
+            if (metrics.hold_rate !== undefined) avgHold = Number(metrics.hold_rate).toFixed(2);
+            
+            // Failsafe dummy just in case frontend also sent 0 impressions but high spend
+            if (totals.spend > 0 && totals.impressions === 0) totals.impressions = 1; 
+        } else if (totals.impressions === 0 && metrics) {
+            // Legacy fallback if frontend hasn't updated payload yet
+            console.log(`[PARITY] Legacy fallback to UI metrics: `, metrics);
+            totals.conversions = metrics.conversoes || 0;
+            totals.spend = metrics.investimento || 0;
+            ctr = metrics.ctr ? Number(Number(metrics.ctr).toFixed(2)) : 0;
+            if (metrics.cpl !== undefined && metrics.cpl !== null) cpa = metrics.cpl;
+            if (metrics.hook_rate !== undefined) avgHook = Number(metrics.hook_rate).toFixed(2);
+            if (metrics.hold_rate !== undefined) avgHold = Number(metrics.hold_rate).toFixed(2);
+            if ((metrics.investimento || 0) > 0 && totals.impressions === 0) totals.impressions = 1; 
+        } else if (metrics?.cpl !== undefined && metrics.cpl !== null) {
+            // OVERRIDE Current CPA with UI value (for absolute parity even in rounding)
             console.log(`[PARITY] Using UI-provided actual cpl: ${metrics.cpl}`);
             cpa = metrics.cpl;
         }
@@ -238,14 +295,26 @@ Deno.serve(async (req) => {
 
         // 5. Image & Prompt (ANDROMEDA STRATEGY 2.0)
         let imageBase64: string | null = null;
-        if (asset.image_url) imageBase64 = await fetchImageAsBase64(asset.image_url);
+        const targetImageUrl = asset?.image_url || (metrics && metrics.imageUrl);
+        if (targetImageUrl) imageBase64 = await fetchImageAsBase64(targetImageUrl);
 
+        let hasVisualInfo = true;
+        let valueEquationPrompt = `Considere os elementos visuais abaixo e analise quão clara está a oferta e se a matemática do Hormozi (Dream Outcome * Perceived Likelihood / Time Delay * Effort & Sacrifice) fecha a conta:`;
+        let divergentHookBPrompt = `Crie a solução perfeita baseada no "Less Effort", sugerindo uma descrição de como a prova social irrefutável DEVE aparecer no vídeo ou imagem.`;
+
+        if (!imageBase64) {
+            valueEquationPrompt = `O conteúdo visual da imagem é desconhecido. Não há detalhes sobre o criativo em si (texto, cores, elementos visuais), o que dificulta uma análise completa da Equação de Valor em sua primeira camada de atenção.`;
+            divergentHookBPrompt = `Não há descrição visual fornecida para o criativo '${adName}', apenas o formato '${creativeType}'. Sem a imagem ou seu conteúdo, a análise visual é impossível.`;
+            hasVisualInfo = false;
+        }
+
+        const adBodyText = asset?.body || (metrics && metrics.body) || "";
+        const adTitleText = asset?.title || (metrics && metrics.title) || "";
+        const adBody = adBodyText ? `\n- Texto/Copy do anúncio: "${adBodyText}"` : "";
+        const adTitle = adTitleText ? `\n- Título/Headline: "${adTitleText}"` : "";
         const isVideo = creativeType.toLowerCase().includes("video") || creativeType.toLowerCase().includes("vídeo");
         const hookBenchmark = isVideo ? "25% (Vídeo)" : "1.0% (Imagem)";
         const holdBenchmark = isVideo ? "30% (ThruPlay/3s)" : "85% (Link/All)";
-
-        const adBody = asset.body ? `\n- Texto/Copy do anúncio: "${asset.body}"` : "";
-        const adTitle = asset.title ? `\n- Título/Headline: "${asset.title}"` : "";
 
         const prompt = `ATUE COMO: Alex Hormozi (Hormozi Ads Engineer), Estrategista de Grand Slam Offers e Engenheiro de Performance. Você tem aversão a funis quebrados, adora matemática e não usa jargões motivacionais. Sua missão é maximizar a Value Equation e diminuir o CAC.
 
@@ -287,7 +356,12 @@ Retorne EXCLUSIVAMENTE um JSON rígido neste formato, garantindo que o tom do Al
 }`;
 
         // 6. Gemini Fallback Execution
-        const MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+
+        const MODELS = [
+            "gemini-2.5-flash", // Upgrade to 2.5 for better RAG and code
+            "gemini-2.0-flash", // Fallback to 2.0
+            "gemini-2.5-flash-lite" // Cheaper/faster fallback
+        ];
         async function fetchWithFallback(parts: Record<string, unknown>[]) {
             let lastErr = null;
             for (const key of apiKeys) {
@@ -315,7 +389,7 @@ Retorne EXCLUSIVAMENTE um JSON rígido neste formato, garantindo que o tom do Al
         const analysis = JSON.parse(raw.replace(/```json/g, "").replace(/```/g, "").trim());
 
         // 7. Persist & Respond
-        const { error: insertError } = await supabase.from("creative_contextual_insights").insert({
+        const { error: insertError } = await supabase.from("creative_contextual_insights").upsert({
             ad_id: creativeId,
             analysis_period_start: startDate,
             analysis_period_end: endDate,
@@ -325,8 +399,11 @@ Retorne EXCLUSIVAMENTE um JSON rígido neste formato, garantindo que o tom do Al
             fatigue_risk: analysis.fatigue_risk,
             recommended_action: analysis.recommended_action,
             confidence_score: analysis.confidence_score,
-            llm_model: "fallback-logic-v3.1"
-        });
+            visual_description: analysis.visual_description,
+            llm_model: "fallback-logic-v3.1",
+            generated_by: user?.id || null,
+            analyzed_at: new Date().toISOString()
+        }, { onConflict: "ad_id,analysis_period_start,analysis_period_end" });
 
         if (insertError) {
             console.error("DEBUG: Insert Error:", insertError);
@@ -338,14 +415,19 @@ Retorne EXCLUSIVAMENTE um JSON rígido neste formato, garantindo que o tom do Al
             }, { onConflict: "ad_id" });
         }
 
-        return new Response(JSON.stringify({ success: true, performance: performanceSnapshot, analysis }), {
+        return new Response(JSON.stringify({ 
+            success: true, 
+            performance: performanceSnapshot, 
+            analysis,
+            insertError: insertError || undefined // Explicitly return the DB error if it exists
+        }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" }
         });
 
     } catch (error: unknown) {
         console.error("Contextual Analysis Failure:", error);
-        return new Response(JSON.stringify({ success: false, error: error instanceof Error ? error.message : "Unknown error" }), {
-            status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" }
+        return new Response(JSON.stringify({ success: false, error: error instanceof Error ? error.stack || error.message : "Unknown error" }), {
+            status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" }
         });
     }
 });
